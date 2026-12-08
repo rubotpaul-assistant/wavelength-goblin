@@ -63,10 +63,9 @@ run_check() {
     shift 2
 
     echo "Running: $check_name"
-    # "${@}" is safe under set -u even when no extra args remain
-    # (unlike a named local array, which needs the
-    # ${args[@]+"${args[@]}"} guard the python template uses).
-    if "$SCRIPT_DIR/$script" "${@}" $VERBOSE_FLAG; then
+    # macOS still ships Bash 3.2, where "$@" can be treated as unbound
+    # under set -u when no optional arguments remain.
+    if "$SCRIPT_DIR/$script" ${@+"$@"} $VERBOSE_FLAG; then
         PASSED_CHECKS+=("$check_name")
         echo "✓ $check_name passed"
     else

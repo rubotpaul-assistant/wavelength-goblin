@@ -5,12 +5,12 @@ import SwiftUI
 // performs links SwiftPM's test runner executable, and a second entry
 // point would collide with the runner's own `main` symbol.
 #if os(watchOS)
-@main
+  @main
 #endif
 struct WavelengthGoblinApp: App {
-    @SceneBuilder var body: some Scene {
-        WindowGroup {
-            ContentView()
-        }
+  @SceneBuilder var body: some Scene {
+    WindowGroup {
+      ContentView()
     }
+  }
 }
