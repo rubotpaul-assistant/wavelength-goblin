@@ -44,7 +44,7 @@ jobs:
 
   swift:
     name: Swift
-    runs-on: macos-14
+    runs-on: macos-15-intel
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
