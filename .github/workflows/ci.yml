@@ -1,0 +1,56 @@
+name: Quality Checks
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  python:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Run Python quality gate
+        run: ./scripts/python/check-all.sh
+
+      - name: Build and verify package
+        run: |
+          python -m build
+          pip install dist/*.whl
+          python -c "import wavelength_goblin; print(wavelength_goblin.__version__)"
+
+  swift:
+    name: Swift
+    runs-on: macos-15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Swift quality tools
+        run: brew install swift-format swiftlint peripheryapp/periphery/periphery
+
+      - name: Run Swift quality gate
+        run: ./scripts/swift/check-all.sh
