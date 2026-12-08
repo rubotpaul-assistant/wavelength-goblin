@@ -66,9 +66,21 @@ import sys
 path, threshold = sys.argv[1], float(sys.argv[2])
 with open(path, encoding="utf-8") as handle:
     coverage = json.load(handle)["data"][0]
-percent = coverage["totals"]["lines"]["percent"]
-print(f"Line coverage: {percent:.2f}% (threshold: {threshold:.0f}%)")
-for source_file in coverage["files"]:
+
+# SwiftPM includes its generated XCTest runner and the tests themselves in the
+# total. Measure testable production sources only; the watchOS @main entry point
+# is platform wiring that cannot execute in the macOS-hosted test process.
+source_files = [
+    source_file
+    for source_file in coverage["files"]
+    if "/Sources/" in source_file["filename"]
+    and not source_file["filename"].endswith("/WavelengthGoblinApp.swift")
+]
+covered = sum(source_file["summary"]["lines"]["covered"] for source_file in source_files)
+count = sum(source_file["summary"]["lines"]["count"] for source_file in source_files)
+percent = (covered / count * 100) if count else 0
+print(f"Production line coverage: {percent:.2f}% (threshold: {threshold:.0f}%)")
+for source_file in source_files:
     file_percent = source_file["summary"]["lines"]["percent"]
     print(f"  {file_percent:6.2f}%  {source_file['filename']}")
 sys.exit(0 if percent >= threshold else 1)
