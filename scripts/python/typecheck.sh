@@ -54,7 +54,7 @@ fi
 echo "=== Type Checking (MyPy) ==="
 
 if command -v mypy &> /dev/null; then
-    mypy wavelength_goblin/ tests/ || {
+    mypy --strict wavelength_goblin/ tests/ || {
         echo "✗ Type checking failed" >&2
         exit 1
     }

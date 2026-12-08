@@ -103,6 +103,7 @@ exclude_lines = [
 directory = "htmlcov"
 
 [tool.mypy]
+strict = true
 python_version = "3.11"
 warn_return_any = true
 warn_unused_configs = true
@@ -126,23 +127,19 @@ line-length = 88
 target-version = "py311"
 
 [tool.ruff.lint]
-select = [
-    "E",      # pycodestyle errors
-    "W",      # pycodestyle warnings
-    "F",      # pyflakes
-    "I",      # isort
-    "N",      # pep8-naming
-    "UP",     # pyupgrade
-    "B",      # flake8-bugbear
-    "C4",     # flake8-comprehensions
-    "SIM",    # flake8-simplify
-    "TCH",    # flake8-type-checking
-    "RUF",    # Ruff-specific rules
-]
-ignore = []
+select = ["ALL"]
+# Mutually exclusive docstring styles, formatter-owned layout rules, projects
+# without per-file copyright banners, and intentional CLI output.
+ignore = ["COM812", "CPY001", "D203", "D213", "ISC001", "T201"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**/*" = ["S101"]  # Allow assert in tests
+"tests/**/*" = ["S101"]  # Assertions are the test contract.
+
+[tool.pylint.main]
+py-version = "3.11"
+
+[tool.pylint.format]
+max-line-length = 88
 
 [tool.bandit]
 exclude_dirs = ["tests", "venv", "virtualenv"]

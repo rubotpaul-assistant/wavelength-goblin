@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/lint.sh - Run linting checks with Ruff
+# scripts/lint.sh - Run linting checks with Ruff and Pylint
 # Usage: ./scripts/lint.sh [--fix] [--check] [--verbose] [--help]
 
 set -euo pipefail
@@ -79,9 +79,17 @@ else
 fi
 
 if [ $EXIT_CODE -eq 0 ]; then
-    echo "✓ Linting checks passed"
-    exit 0
+    echo "✓ Ruff checks passed"
 else
-    echo "✗ Linting checks failed" >&2
+    echo "✗ Ruff checks failed" >&2
     exit 1
 fi
+
+echo "=== Linting (Pylint >= 9.0) ==="
+pylint --fail-under=9.0 wavelength_goblin tests || {
+    echo "✗ Pylint score below 9.0" >&2
+    exit 1
+}
+
+echo "✓ Linting checks passed"
+exit 0

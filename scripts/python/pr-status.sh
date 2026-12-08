@@ -137,7 +137,7 @@ cmd_view() {
         local status conclusion workflow branch
         local jq_tsv='[.workflowName, .headBranch,'
         jq_tsv+=' .status, (.conclusion // "—")] | @tsv'
-        read -r workflow branch status conclusion < <(
+        IFS=$'\t' read -r workflow branch status conclusion < <(
             echo "$run_json" | jq -r "$jq_tsv"
         )
 
@@ -157,7 +157,7 @@ cmd_view() {
         echo "$run_json" | jq -r "$jq_jobs"
         echo ""
 
-        if [[ "$conclusion" == "failure" ]]; then
+        if [[ "$status" == "completed" && "$conclusion" != "success" ]]; then
             any_failed=true
         fi
     done
@@ -252,11 +252,11 @@ cmd_status() {
     local pr_json
     pr_json="$(gh pr view "$pr_number" \
         --repo "$repo" \
-        --json "title,headRefName,comments")"
+        --json "title,headRefOid,comments")"
 
-    local pr_title pr_branch
+    local pr_title pr_head_sha
     pr_title="$(echo "$pr_json" | jq -r '.title')"
-    pr_branch="$(echo "$pr_json" | jq -r '.headRefName')"
+    pr_head_sha="$(echo "$pr_json" | jq -r '.headRefOid')"
 
     echo "=== PR #${pr_number}: ${pr_title} ==="
     echo ""
@@ -268,11 +268,11 @@ cmd_status() {
 
     local run_json
     if $VERBOSE; then
-        echo "Looking for workflow: $workflow on branch: $pr_branch"
+        echo "Looking for workflow: $workflow at commit: $pr_head_sha"
     fi
 
     run_json="$(gh run list --repo "$repo" \
-        --branch "$pr_branch" \
+        --commit "$pr_head_sha" \
         --workflow "$workflow" --limit 1 \
         --json "databaseId,conclusion,status" \
         2>/dev/null || echo "[]")"
@@ -282,9 +282,9 @@ cmd_status() {
 
     if [[ "$run_count" -eq 0 ]]; then
         ci_status="NO RUNS"
-        ci_detail="No CI runs found for branch $pr_branch"
+        ci_detail="No CI runs found for commit $pr_head_sha"
         echo "Warning: No runs found for workflow" \
-            "'$workflow' on branch '$pr_branch'." >&2
+            "'$workflow' at commit '$pr_head_sha'." >&2
         echo "  Check workflow filename or" \
             "use --workflow <file> to specify." >&2
     else
@@ -365,7 +365,6 @@ cmd_status() {
                 break
             elif echo "$body" | grep -qE '💬\s*COMMENTS|Verdict:.*COMMENTS'; then
                 review_status="COMMENTS"
-                review_pass=true
                 break
             fi
         done
