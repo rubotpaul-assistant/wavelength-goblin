@@ -352,6 +352,16 @@ cmd_status() {
                 continue
             fi
 
+            # A verdict is valid only for the current revision. Reviewers must
+            # name either the full head SHA or its standard seven-character
+            # abbreviation in the verdict comment.
+            local short_head_sha
+            short_head_sha="${pr_head_sha:0:7}"
+            if ! echo "$body" | grep -qE \
+                "(^|[^[:xdigit:]])(${pr_head_sha}|${short_head_sha})([^[:xdigit:]]|$)"; then
+                continue
+            fi
+
             # Match an explicit verdict line, never quoted approval prose.
             if echo "$body" | grep -qE \
                 '^(✅[[:space:]]*)?LGTM[[:space:]]*$|^Verdict:[[:space:]]*(✅[[:space:]]*)?LGTM[[:space:]]*$'; then
