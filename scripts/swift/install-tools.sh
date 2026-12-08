@@ -29,6 +29,9 @@ unzip -q "${temp_dir}/${PERIPHERY_ARCHIVE}" -d "${temp_dir}"
 install -m 0755 \
     "${temp_dir}/periphery-${PERIPHERY_VERSION}.artifactbundle/periphery-${PERIPHERY_VERSION}-macos/bin/periphery" \
     "${INSTALL_DIR}/periphery"
+install -m 0644 \
+    "${temp_dir}/periphery-${PERIPHERY_VERSION}.artifactbundle/periphery-${PERIPHERY_VERSION}-macos/bin/libIndexStore.dylib" \
+    "${INSTALL_DIR}/libIndexStore.dylib"
 
 swift-format --version
 swiftlint version
