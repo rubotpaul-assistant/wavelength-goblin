@@ -50,7 +50,7 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Install Swift quality tools
-        run: brew install swift-format swiftlint periphery
+        run: ./scripts/swift/install-tools.sh
 
       - name: Run Swift quality gate
         run: ./scripts/swift/check-all.sh

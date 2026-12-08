@@ -31,7 +31,7 @@ Run the full Python gate:
 On macOS, run the full Swift gate:
 
 ```bash
-brew install swift-format swiftlint periphery
+./scripts/swift/install-tools.sh
 ./scripts/swift/check-all.sh
 ```
 
