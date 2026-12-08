@@ -343,16 +343,23 @@ cmd_status() {
         # Search from latest comment backwards for a verdict
         local i
         for ((i = comments_count - 1; i >= 0; i--)); do
-            local body
+            local author body
+            author="$(echo "$pr_json" | jq -r ".comments[$i].author.login")"
             body="$(echo "$pr_json" | jq -r ".comments[$i].body")"
 
-            # Check for verdict patterns
-            if echo "$body" | grep -qE '✅\s*LGTM|Verdict:.*LGTM'; then
+            # Only the configured Claude reviewer may provide a verdict.
+            if [[ "$author" != "claude" && "$author" != "claude[bot]" ]]; then
+                continue
+            fi
+
+            # Match an explicit verdict line, never quoted approval prose.
+            if echo "$body" | grep -qE \
+                '^(✅[[:space:]]*)?LGTM[[:space:]]*$|^Verdict:[[:space:]]*(✅[[:space:]]*)?LGTM[[:space:]]*$'; then
                 review_status="LGTM"
                 review_pass=true
                 break
             elif echo "$body" | \
-                grep -qE '🔄\s*CHANGES_REQUESTED|Verdict:.*CHANGES_REQUESTED'; then
+                grep -qE '^(🔄[[:space:]]*)?CHANGES_REQUESTED[[:space:]]*$|^Verdict:[[:space:]]*(🔄[[:space:]]*)?CHANGES_REQUESTED[[:space:]]*$'; then
                 review_status="CHANGES_REQUESTED"
 
                 # Extract problems section
@@ -363,7 +370,8 @@ cmd_status() {
                     review_issues="$(echo "$body" | grep '🔴' || true)"
                 fi
                 break
-            elif echo "$body" | grep -qE '💬\s*COMMENTS|Verdict:.*COMMENTS'; then
+            elif echo "$body" | grep -qE \
+                '^(💬[[:space:]]*)?COMMENTS[[:space:]]*$|^Verdict:[[:space:]]*(💬[[:space:]]*)?COMMENTS[[:space:]]*$'; then
                 review_status="COMMENTS"
                 break
             fi

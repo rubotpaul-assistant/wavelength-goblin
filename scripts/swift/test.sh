@@ -68,13 +68,13 @@ with open(path, encoding="utf-8") as handle:
     coverage = json.load(handle)["data"][0]
 
 # SwiftPM includes its generated XCTest runner and the tests themselves in the
-# total. Measure testable production sources only; the watchOS @main entry point
-# is platform wiring that cannot execute in the macOS-hosted test process.
+# total. Measure production sources only; exclude only the isolated watchOS
+# process entry point, which cannot execute in the macOS-hosted test process.
 source_files = [
     source_file
     for source_file in coverage["files"]
     if "/Sources/" in source_file["filename"]
-    and not source_file["filename"].endswith("/WavelengthGoblinApp.swift")
+    and not source_file["filename"].endswith("/WavelengthGoblinEntryPoint.swift")
 ]
 covered = sum(source_file["summary"]["lines"]["covered"] for source_file in source_files)
 count = sum(source_file["summary"]["lines"]["count"] for source_file in source_files)

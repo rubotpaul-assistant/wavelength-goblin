@@ -88,7 +88,10 @@ if [ -f "$PROJECT_ROOT/.pip-audit-known-vulnerabilities" ]; then
     done < "$PROJECT_ROOT/.pip-audit-known-vulnerabilities"
 fi
 
-pip-audit "${PIP_AUDIT_ARGS[@]}" || { echo "✗ pip-audit found issues" >&2; exit 1; }
+pip-audit ${PIP_AUDIT_ARGS[@]+"${PIP_AUDIT_ARGS[@]}"} || {
+    echo "✗ pip-audit found issues" >&2
+    exit 1
+}
 
 if $FULL; then
     echo "=== Comprehensive Security Scan ==="

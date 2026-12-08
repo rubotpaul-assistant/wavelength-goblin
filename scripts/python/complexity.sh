@@ -67,6 +67,17 @@ if command -v radon &> /dev/null; then
     echo ""
     echo "Maintainability Index (should be >= 20):"
     radon mi -s wavelength_goblin/
+    mi_json="$(radon mi -j wavelength_goblin/)"
+    if ! python -c 'import json, sys
+scores = json.load(sys.stdin)
+failing = {path: data["mi"] for path, data in scores.items() if data["mi"] < 20}
+if failing:
+    for path, score in failing.items():
+        print(f"{path}: maintainability index {score:.2f} is below 20", file=sys.stderr)
+    raise SystemExit(1)' <<< "$mi_json"; then
+        echo "✗ Maintainability index below threshold" >&2
+        exit 1
+    fi
 else
     echo "Error: radon is required" >&2
     exit 2
