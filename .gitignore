@@ -1,4 +1,7 @@
 .build/
+build/
+dist/
+*.egg-info/
 DerivedData/
 htmlcov/
 .coverage
