@@ -364,12 +364,12 @@ cmd_status() {
 
             # Match an explicit verdict line, never quoted approval prose.
             if echo "$body" | grep -qE \
-                '^(✅[[:space:]]*)?LGTM[[:space:]]*$|^Verdict:[[:space:]]*(✅[[:space:]]*)?LGTM[[:space:]]*$'; then
+                '^(##[[:space:]]*)?(Verdict:[[:space:]]*)?(✅[[:space:]]*)?LGTM[[:space:]]*$'; then
                 review_status="LGTM"
                 review_pass=true
                 break
             elif echo "$body" | \
-                grep -qE '^(🔄[[:space:]]*)?CHANGES_REQUESTED[[:space:]]*$|^Verdict:[[:space:]]*(🔄[[:space:]]*)?CHANGES_REQUESTED[[:space:]]*$'; then
+                grep -qE '^(##[[:space:]]*)?(Verdict:[[:space:]]*)?(🔄[[:space:]]*)?CHANGES_REQUESTED[[:space:]]*$'; then
                 review_status="CHANGES_REQUESTED"
 
                 # Extract problems section
@@ -381,7 +381,7 @@ cmd_status() {
                 fi
                 break
             elif echo "$body" | grep -qE \
-                '^(💬[[:space:]]*)?COMMENTS[[:space:]]*$|^Verdict:[[:space:]]*(💬[[:space:]]*)?COMMENTS[[:space:]]*$'; then
+                '^(##[[:space:]]*)?(Verdict:[[:space:]]*)?(💬[[:space:]]*)?COMMENTS[[:space:]]*$'; then
                 review_status="COMMENTS"
                 break
             fi
