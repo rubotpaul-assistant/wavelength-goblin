@@ -1,19 +1,91 @@
 # Wavelength Goblin
 
-A quality-gated starter for the Wavelength Goblin watchOS application, with a
-small Python companion package. The repository treats reproducible local checks
-and pull-request CI as part of the product: Python and Swift each have one
-canonical quality-gate script shared by developers and GitHub Actions.
+Wavelength Goblin is an agent-first interface to the Archetypal Wavelength. Its
+primary product surface is a local MCP server: agents can browse the wavelength
+catalog, record and revise private check-ins, manage an explicit current state,
+review observed transitions, and export or delete the owner's data.
 
-## Requirements
+This repository is **not WavelengthWatch**. WavelengthWatch is a separate,
+read-only reference for the catalog vocabulary and existing journal semantics.
+No WavelengthWatch client, backend, schema, or migration is part of the Goblin
+runtime, and the Goblin does not claim live connectivity to WavelengthWatch.
 
-- Python 3.11 or 3.12
-- Xcode with Swift 5.9 or newer
-- `swift-format`, SwiftLint, and Periphery for the Swift quality gate
+## Product principles
+
+- **MCP first** — the supported product interface is designed for agents, not
+  as a port of the watch UI.
+- **Local and private by default** — private state belongs to one opaque local
+  owner; callers cannot select another owner.
+- **Explicit, not inferred** — current state is chosen or cleared directly. It
+  is never inferred from notes or silently changed by historical edits.
+- **Descriptive, not diagnostic** — check-ins are observations, strategies are
+  invitations, and transition reviews do not rank phases, infer causes, or
+  invent unobserved duration.
+- **Honest integration boundaries** — cloud sync remains unavailable until a
+  separately versioned and authenticated contract exists.
+
+## Intended MCP surface
+
+The product contract comprises 15 tools:
+
+### Catalog discovery
+
+- `wavelength_get_catalog`
+- `wavelength_list_layers`
+- `wavelength_list_phases`
+- `wavelength_get_curriculum`
+- `wavelength_get_strategies`
+
+### Private check-ins
+
+- `wavelength_create_check_in`
+- `wavelength_get_check_in`
+- `wavelength_list_check_ins`
+- `wavelength_update_check_in`
+- `wavelength_delete_check_in`
+
+### State, review, and privacy lifecycle
+
+- `wavelength_set_current_state`
+- `wavelength_get_current_state`
+- `wavelength_review_transitions`
+- `wavelength_export_data`
+- `wavelength_delete_all_data`
+
+All adapters must use the same validated domain services and owner boundary.
+Tool success and domain failure use stable envelopes:
+
+```json
+{"ok": true, "data": {}}
+```
+
+```json
+{
+  "ok": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Choose a valid layer and phase combination.",
+    "field": "phase_id"
+  }
+}
+```
+
+## Repository status
+
+The checked-in tree is being separated from imported WavelengthWatch reference
+code. Until the MCP package, its setup guide, and its installed-wheel smoke test
+are present on the default branch, treat the tool list above as the product
+contract rather than a claim that this checkout is ready for agent installation.
+
+The authoritative implementation lives only in
+`rubotpaul-assistant/wavelength-goblin`. The upstream WavelengthWatch remote and
+any imported `frontend/` sources are reference material, not the product entry
+point.
 
 ## Development
 
-Create a virtual environment and install the Python development dependencies:
+The current Python baseline supports Python 3.11 and 3.12. Create an isolated
+environment and install the development dependencies:
 
 ```bash
 python -m venv .venv
@@ -22,25 +94,24 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements-dev.txt
 ```
 
-Run the full Python gate:
+Run the repository's Python gate:
 
 ```bash
 ./scripts/python/check-all.sh
 ```
 
-On macOS, run the full Swift gate:
+Changes are complete only when the relevant local gates pass on the exact Git
+head, the installable package is exercised through a real MCP SDK client, and
+the worktree diff has been reviewed. Imported watchOS checks apply only when
+`frontend/` is intentionally changed.
 
-```bash
-./scripts/swift/install-tools.sh
-./scripts/swift/check-all.sh
-```
+## Safety and data lifecycle
 
-Both gates enforce formatting, linting, tests, security checks, and at least
-90% test coverage. Python also enforces strict type checking and complexity
-limits; Swift includes dead-code analysis with Periphery.
-
-## Current behavior
-
-The watchOS application renders a minimal greeting while the product behavior
-is being designed. The Python companion exposes a versioned package and a
-smoke-testable command entry point.
+- Private notes and selections must not appear in logs, URLs, exception text,
+  or idempotency receipts.
+- Event times require an explicit offset and are stored as UTC instants.
+- Export never includes credentials.
+- Full deletion requires distinct confirmation and removes private local state;
+  shared read-only catalog data and content-free deletion metadata may remain.
+- SQLite filesystem storage is not described as encrypted unless encryption is
+  actually configured and verified.
