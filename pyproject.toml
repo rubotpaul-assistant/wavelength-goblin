@@ -3,7 +3,8 @@
 [project]
 name = "wavelength-goblin"
 version = "0.1.0"
-description = "A quality-controlled Python project"
+description = "An agent-first interface to the Archetypal Wavelength"
+dependencies = ["mcp==1.30.0"]
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -18,6 +19,9 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
 ]
+
+[project.scripts]
+wavelength-goblin-mcp = "wavelength_goblin.mcp:main"
 
 [project.optional-dependencies]
 dev = [
@@ -43,6 +47,9 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 packages = ["wavelength_goblin"]
+
+[tool.setuptools.package-data]
+wavelength_goblin = ["catalog.json"]
 
 [tool.black]
 line-length = 88

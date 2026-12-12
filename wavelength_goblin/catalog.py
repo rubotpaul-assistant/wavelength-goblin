@@ -1,0 +1,56 @@
+"""Read-only projection of the versioned WavelengthWatch catalog."""
+
+from __future__ import annotations
+
+import json
+from importlib.resources import files
+from typing import TypedDict
+
+
+class Catalog(TypedDict):
+    """Typed collections in the published snapshot."""
+
+    source: dict[str, object]
+    layers: list[dict[str, object]]
+    phases: list[dict[str, object]]
+    curriculum: list[dict[str, object]]
+    strategies: list[dict[str, object]]
+
+
+def load_catalog() -> Catalog:
+    """Load the bundled, immutable catalog without a network connection."""
+    raw = files("wavelength_goblin").joinpath("catalog.json").read_text("utf-8")
+    catalog: Catalog = json.loads(raw)
+    return catalog
+
+
+CATALOG = load_catalog()
+
+
+def entries(
+    rows: list[dict[str, object]],
+    layer_key: str,
+    layer_id: int | None,
+    phase_id: int | None,
+) -> dict[str, object]:
+    """Return matching rows in snapshot order, validating both public IDs."""
+    for selected, options, field in (
+        (layer_id, CATALOG["layers"], "layer_id"),
+        (phase_id, CATALOG["phases"], "phase_id"),
+    ):
+        if selected is not None and all(row["id"] != selected for row in options):
+            return {
+                "ok": False,
+                "error": {
+                    "code": "VALIDATION_ERROR",
+                    "field": field,
+                    "message": "Choose an ID from the catalog.",
+                },
+            }
+    result = [
+        row
+        for row in rows
+        if (layer_id is None or row[layer_key] == layer_id)
+        and (phase_id is None or row["phase_id"] == phase_id)
+    ]
+    return {"ok": True, "data": result}

@@ -1,0 +1,1959 @@
+{
+  "layers": [
+    {
+      "id": 0,
+      "color": "Strategies",
+      "title": "SELF-CARE",
+      "subtitle": "(For Surfing)"
+    },
+    {
+      "id": 1,
+      "color": "Beige",
+      "title": "INHABIT",
+      "subtitle": "(Do)"
+    },
+    {
+      "id": 2,
+      "color": "Purple",
+      "title": "INHABIT",
+      "subtitle": "(Feel)"
+    },
+    {
+      "id": 3,
+      "color": "Red",
+      "title": "EXPRESS",
+      "subtitle": "(Do)"
+    },
+    {
+      "id": 4,
+      "color": "Blue",
+      "title": "EXPRESS",
+      "subtitle": "(Feel)"
+    },
+    {
+      "id": 5,
+      "color": "Orange",
+      "title": "COLLABORATE",
+      "subtitle": "(Do)"
+    },
+    {
+      "id": 6,
+      "color": "Green",
+      "title": "COLLABORATE",
+      "subtitle": "(Feel)"
+    },
+    {
+      "id": 7,
+      "color": "Yellow",
+      "title": "INTEGRATE",
+      "subtitle": "(Do)"
+    },
+    {
+      "id": 8,
+      "color": "Teal",
+      "title": "INTEGRATE",
+      "subtitle": "(Feel)"
+    },
+    {
+      "id": 9,
+      "color": "Ultraviolet",
+      "title": "ABSORB",
+      "subtitle": "(Do/Feel)"
+    },
+    {
+      "id": 10,
+      "color": "Clear Light",
+      "title": "BE",
+      "subtitle": "(Neither/Both)"
+    }
+  ],
+  "phases": [
+    {
+      "id": 1,
+      "name": "Rising"
+    },
+    {
+      "id": 2,
+      "name": "Peaking"
+    },
+    {
+      "id": 3,
+      "name": "Withdrawal"
+    },
+    {
+      "id": 4,
+      "name": "Diminishing"
+    },
+    {
+      "id": 5,
+      "name": "Bottoming Out"
+    },
+    {
+      "id": 6,
+      "name": "Restoration"
+    }
+  ],
+  "strategies": [
+    {
+      "id": 1,
+      "strategy": "Readjusting posture",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 5
+    },
+    {
+      "id": 2,
+      "strategy": "Getting Comfy",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 5
+    },
+    {
+      "id": 3,
+      "strategy": "Drinking Water",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 5
+    },
+    {
+      "id": 4,
+      "strategy": "Listening to Music",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 5
+    },
+    {
+      "id": 5,
+      "strategy": "Pranayama (Lion's Breath)",
+      "layer_id": 0,
+      "color_layer_id": 3,
+      "phase_id": 5
+    },
+    {
+      "id": 6,
+      "strategy": "Learning",
+      "layer_id": 0,
+      "color_layer_id": 5,
+      "phase_id": 5
+    },
+    {
+      "id": 7,
+      "strategy": "Baby Waterfall Conventions",
+      "layer_id": 0,
+      "color_layer_id": 8,
+      "phase_id": 5
+    },
+    {
+      "id": 8,
+      "strategy": "One Pushup / One Squat",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 6
+    },
+    {
+      "id": 9,
+      "strategy": "Wash face",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 6
+    },
+    {
+      "id": 10,
+      "strategy": "Kirtan",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 6
+    },
+    {
+      "id": 11,
+      "strategy": "Taking a Bath",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 6
+    },
+    {
+      "id": 12,
+      "strategy": "Getting Some Sunshine",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 6
+    },
+    {
+      "id": 13,
+      "strategy": "Somatic Meditation",
+      "layer_id": 0,
+      "color_layer_id": 3,
+      "phase_id": 6
+    },
+    {
+      "id": 14,
+      "strategy": "Biking",
+      "layer_id": 0,
+      "color_layer_id": 3,
+      "phase_id": 6
+    },
+    {
+      "id": 15,
+      "strategy": "Jogging",
+      "layer_id": 0,
+      "color_layer_id": 3,
+      "phase_id": 6
+    },
+    {
+      "id": 16,
+      "strategy": "Dancing",
+      "layer_id": 0,
+      "color_layer_id": 3,
+      "phase_id": 6
+    },
+    {
+      "id": 17,
+      "strategy": "Husband Time",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 6
+    },
+    {
+      "id": 18,
+      "strategy": "Cold Shower",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 1
+    },
+    {
+      "id": 19,
+      "strategy": "Clairaudient Practice",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 1
+    },
+    {
+      "id": 20,
+      "strategy": "Divination",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 1
+    },
+    {
+      "id": 21,
+      "strategy": "Dog Walkin Shamanism",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 1
+    },
+    {
+      "id": 22,
+      "strategy": "Empathizing with Others",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 1
+    },
+    {
+      "id": 23,
+      "strategy": "Metta Meditation",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 1
+    },
+    {
+      "id": 24,
+      "strategy": "Dad Time",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 1
+    },
+    {
+      "id": 25,
+      "strategy": "Pranayama (Wim Hof)",
+      "layer_id": 0,
+      "color_layer_id": 5,
+      "phase_id": 1
+    },
+    {
+      "id": 26,
+      "strategy": "Eating Something Tasty",
+      "layer_id": 0,
+      "color_layer_id": 5,
+      "phase_id": 1
+    },
+    {
+      "id": 27,
+      "strategy": "Pranayama (Alternate Nostril)",
+      "layer_id": 0,
+      "color_layer_id": 5,
+      "phase_id": 1
+    },
+    {
+      "id": 28,
+      "strategy": "Yoga",
+      "layer_id": 0,
+      "color_layer_id": 6,
+      "phase_id": 1
+    },
+    {
+      "id": 29,
+      "strategy": "Creative Writing",
+      "layer_id": 0,
+      "color_layer_id": 6,
+      "phase_id": 1
+    },
+    {
+      "id": 30,
+      "strategy": "Making Music",
+      "layer_id": 0,
+      "color_layer_id": 6,
+      "phase_id": 1
+    },
+    {
+      "id": 31,
+      "strategy": "Meditation Micro-Retreats",
+      "layer_id": 0,
+      "color_layer_id": 8,
+      "phase_id": 1
+    },
+    {
+      "id": 32,
+      "strategy": "Confidence Practice",
+      "layer_id": 0,
+      "color_layer_id": 3,
+      "phase_id": 2
+    },
+    {
+      "id": 33,
+      "strategy": "Socializing",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 2
+    },
+    {
+      "id": 34,
+      "strategy": "Compassion Practice",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 2
+    },
+    {
+      "id": 35,
+      "strategy": "Samatha Vipassana",
+      "layer_id": 0,
+      "color_layer_id": 7,
+      "phase_id": 2
+    },
+    {
+      "id": 36,
+      "strategy": "Kombucha",
+      "layer_id": 0,
+      "color_layer_id": 7,
+      "phase_id": 2
+    },
+    {
+      "id": 37,
+      "strategy": "Magick",
+      "layer_id": 0,
+      "color_layer_id": 8,
+      "phase_id": 2
+    },
+    {
+      "id": 38,
+      "strategy": "Meditation Retreats",
+      "layer_id": 0,
+      "color_layer_id": 9,
+      "phase_id": 2
+    },
+    {
+      "id": 39,
+      "strategy": "Eating Something Grounding",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 3
+    },
+    {
+      "id": 40,
+      "strategy": "Spending Time in Crowded Places",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 3
+    },
+    {
+      "id": 41,
+      "strategy": "I Belong Here Ritual",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 3
+    },
+    {
+      "id": 42,
+      "strategy": "Clairsentient Practice with Loved Ones",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 3
+    },
+    {
+      "id": 43,
+      "strategy": "Intense Exercise",
+      "layer_id": 0,
+      "color_layer_id": 5,
+      "phase_id": 3
+    },
+    {
+      "id": 44,
+      "strategy": "Pranayama (4/7/8)",
+      "layer_id": 0,
+      "color_layer_id": 5,
+      "phase_id": 3
+    },
+    {
+      "id": 45,
+      "strategy": "Pranayama (Box Breathing)",
+      "layer_id": 0,
+      "color_layer_id": 5,
+      "phase_id": 3
+    },
+    {
+      "id": 46,
+      "strategy": "5-4-3-2-1 Technique",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 3
+    },
+    {
+      "id": 47,
+      "strategy": "Anti-Anxiety Meds",
+      "layer_id": 0,
+      "color_layer_id": 7,
+      "phase_id": 3
+    },
+    {
+      "id": 48,
+      "strategy": "Long Drives",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 4
+    },
+    {
+      "id": 49,
+      "strategy": "Hot Beverages",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 4
+    },
+    {
+      "id": 50,
+      "strategy": "Walking",
+      "layer_id": 0,
+      "color_layer_id": 3,
+      "phase_id": 4
+    },
+    {
+      "id": 51,
+      "strategy": "Journaling",
+      "layer_id": 0,
+      "color_layer_id": 6,
+      "phase_id": 4
+    },
+    {
+      "id": 52,
+      "strategy": "Cleaning",
+      "layer_id": 0,
+      "color_layer_id": 6,
+      "phase_id": 4
+    },
+    {
+      "id": 53,
+      "strategy": "Wrapping in a Blanket",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 5
+    },
+    {
+      "id": 54,
+      "strategy": "Eating a Warm Meal",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 5
+    },
+    {
+      "id": 55,
+      "strategy": "Taking a Nap",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 5
+    },
+    {
+      "id": 56,
+      "strategy": "Feeling Your Feet on the Floor",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 5
+    },
+    {
+      "id": 57,
+      "strategy": "Lighting a Candle",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 5
+    },
+    {
+      "id": 58,
+      "strategy": "Holding a Warm Mug",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 5
+    },
+    {
+      "id": 59,
+      "strategy": "Watching the Rain",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 5
+    },
+    {
+      "id": 60,
+      "strategy": "Sitting in the Dark",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 5
+    },
+    {
+      "id": 61,
+      "strategy": "Gentle Stretching",
+      "layer_id": 0,
+      "color_layer_id": 3,
+      "phase_id": 5
+    },
+    {
+      "id": 62,
+      "strategy": "Texting a Friend",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 5
+    },
+    {
+      "id": 63,
+      "strategy": "Asking for Help",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 5
+    },
+    {
+      "id": 64,
+      "strategy": "Receiving Comfort",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 5
+    },
+    {
+      "id": 65,
+      "strategy": "Letting Yourself Cry",
+      "layer_id": 0,
+      "color_layer_id": 6,
+      "phase_id": 5
+    },
+    {
+      "id": 66,
+      "strategy": "Self-Compassion Break",
+      "layer_id": 0,
+      "color_layer_id": 6,
+      "phase_id": 5
+    },
+    {
+      "id": 67,
+      "strategy": "Surrendering to the Cycle",
+      "layer_id": 0,
+      "color_layer_id": 8,
+      "phase_id": 5
+    },
+    {
+      "id": 68,
+      "strategy": "Resting in Awareness",
+      "layer_id": 0,
+      "color_layer_id": 9,
+      "phase_id": 5
+    },
+    {
+      "id": 69,
+      "strategy": "Making the Bed",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 6
+    },
+    {
+      "id": 70,
+      "strategy": "Tidying One Surface",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 6
+    },
+    {
+      "id": 71,
+      "strategy": "Drinking a Smoothie",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 6
+    },
+    {
+      "id": 72,
+      "strategy": "Gratitude Ritual",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 6
+    },
+    {
+      "id": 73,
+      "strategy": "Tending a Plant",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 6
+    },
+    {
+      "id": 74,
+      "strategy": "Spending Time Outdoors",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 6
+    },
+    {
+      "id": 75,
+      "strategy": "Gentle Yoga Flow",
+      "layer_id": 0,
+      "color_layer_id": 3,
+      "phase_id": 6
+    },
+    {
+      "id": 76,
+      "strategy": "Going for a Swim",
+      "layer_id": 0,
+      "color_layer_id": 3,
+      "phase_id": 6
+    },
+    {
+      "id": 77,
+      "strategy": "Nature Walk",
+      "layer_id": 0,
+      "color_layer_id": 3,
+      "phase_id": 6
+    },
+    {
+      "id": 78,
+      "strategy": "Calling a Loved One",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 6
+    },
+    {
+      "id": 79,
+      "strategy": "Sharing a Meal",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 6
+    },
+    {
+      "id": 80,
+      "strategy": "Planning the Week",
+      "layer_id": 0,
+      "color_layer_id": 5,
+      "phase_id": 6
+    },
+    {
+      "id": 81,
+      "strategy": "Reintroducing Routine",
+      "layer_id": 0,
+      "color_layer_id": 5,
+      "phase_id": 6
+    },
+    {
+      "id": 82,
+      "strategy": "Setting a Small Goal",
+      "layer_id": 0,
+      "color_layer_id": 5,
+      "phase_id": 6
+    },
+    {
+      "id": 83,
+      "strategy": "Gardening",
+      "layer_id": 0,
+      "color_layer_id": 6,
+      "phase_id": 6
+    },
+    {
+      "id": 84,
+      "strategy": "Cooking Something Nourishing",
+      "layer_id": 0,
+      "color_layer_id": 6,
+      "phase_id": 6
+    },
+    {
+      "id": 85,
+      "strategy": "Reflecting on Lessons Learned",
+      "layer_id": 0,
+      "color_layer_id": 7,
+      "phase_id": 6
+    },
+    {
+      "id": 86,
+      "strategy": "Setting an Intention",
+      "layer_id": 0,
+      "color_layer_id": 8,
+      "phase_id": 6
+    },
+    {
+      "id": 87,
+      "strategy": "Morning Sunlight",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 1
+    },
+    {
+      "id": 88,
+      "strategy": "Energizing Breakfast",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 1
+    },
+    {
+      "id": 89,
+      "strategy": "Setting an Altar",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 1
+    },
+    {
+      "id": 90,
+      "strategy": "Dawn Walk",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 1
+    },
+    {
+      "id": 91,
+      "strategy": "Going for a Run",
+      "layer_id": 0,
+      "color_layer_id": 3,
+      "phase_id": 1
+    },
+    {
+      "id": 92,
+      "strategy": "Strength Training",
+      "layer_id": 0,
+      "color_layer_id": 3,
+      "phase_id": 1
+    },
+    {
+      "id": 93,
+      "strategy": "Power Posing",
+      "layer_id": 0,
+      "color_layer_id": 3,
+      "phase_id": 1
+    },
+    {
+      "id": 94,
+      "strategy": "Reaching Out to a Mentor",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 1
+    },
+    {
+      "id": 95,
+      "strategy": "Joining a Cause",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 1
+    },
+    {
+      "id": 96,
+      "strategy": "Learning a New Skill",
+      "layer_id": 0,
+      "color_layer_id": 5,
+      "phase_id": 1
+    },
+    {
+      "id": 97,
+      "strategy": "Brainstorming",
+      "layer_id": 0,
+      "color_layer_id": 5,
+      "phase_id": 1
+    },
+    {
+      "id": 98,
+      "strategy": "Setting Ambitious Goals",
+      "layer_id": 0,
+      "color_layer_id": 5,
+      "phase_id": 1
+    },
+    {
+      "id": 99,
+      "strategy": "Cooking a New Recipe",
+      "layer_id": 0,
+      "color_layer_id": 5,
+      "phase_id": 1
+    },
+    {
+      "id": 100,
+      "strategy": "Painting",
+      "layer_id": 0,
+      "color_layer_id": 6,
+      "phase_id": 1
+    },
+    {
+      "id": 101,
+      "strategy": "Singing",
+      "layer_id": 0,
+      "color_layer_id": 6,
+      "phase_id": 1
+    },
+    {
+      "id": 102,
+      "strategy": "Reading Poetry",
+      "layer_id": 0,
+      "color_layer_id": 6,
+      "phase_id": 1
+    },
+    {
+      "id": 103,
+      "strategy": "Mapping a Project",
+      "layer_id": 0,
+      "color_layer_id": 7,
+      "phase_id": 1
+    },
+    {
+      "id": 104,
+      "strategy": "Flow State Practice",
+      "layer_id": 0,
+      "color_layer_id": 8,
+      "phase_id": 1
+    },
+    {
+      "id": 105,
+      "strategy": "Savoring the Moment",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 2
+    },
+    {
+      "id": 106,
+      "strategy": "Mindful Eating",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 2
+    },
+    {
+      "id": 107,
+      "strategy": "Celebratory Ritual",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 2
+    },
+    {
+      "id": 108,
+      "strategy": "Ecstatic Dance",
+      "layer_id": 0,
+      "color_layer_id": 3,
+      "phase_id": 2
+    },
+    {
+      "id": 109,
+      "strategy": "Public Speaking",
+      "layer_id": 0,
+      "color_layer_id": 3,
+      "phase_id": 2
+    },
+    {
+      "id": 110,
+      "strategy": "Athletic Challenge",
+      "layer_id": 0,
+      "color_layer_id": 3,
+      "phase_id": 2
+    },
+    {
+      "id": 111,
+      "strategy": "Celebrating with Friends",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 2
+    },
+    {
+      "id": 112,
+      "strategy": "Mentoring Someone",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 2
+    },
+    {
+      "id": 113,
+      "strategy": "Sharing Joy",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 2
+    },
+    {
+      "id": 114,
+      "strategy": "Sharing Your Work",
+      "layer_id": 0,
+      "color_layer_id": 5,
+      "phase_id": 2
+    },
+    {
+      "id": 115,
+      "strategy": "Teaching What You Know",
+      "layer_id": 0,
+      "color_layer_id": 5,
+      "phase_id": 2
+    },
+    {
+      "id": 116,
+      "strategy": "Gratitude Journaling",
+      "layer_id": 0,
+      "color_layer_id": 6,
+      "phase_id": 2
+    },
+    {
+      "id": 117,
+      "strategy": "Equanimity Practice",
+      "layer_id": 0,
+      "color_layer_id": 7,
+      "phase_id": 2
+    },
+    {
+      "id": 118,
+      "strategy": "Presence Practice",
+      "layer_id": 0,
+      "color_layer_id": 7,
+      "phase_id": 2
+    },
+    {
+      "id": 119,
+      "strategy": "Non-Grasping Practice",
+      "layer_id": 0,
+      "color_layer_id": 8,
+      "phase_id": 2
+    },
+    {
+      "id": 120,
+      "strategy": "Metta for All Beings",
+      "layer_id": 0,
+      "color_layer_id": 9,
+      "phase_id": 2
+    },
+    {
+      "id": 121,
+      "strategy": "Drinking Herbal Tea",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 3
+    },
+    {
+      "id": 122,
+      "strategy": "Putting Feet Up",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 3
+    },
+    {
+      "id": 123,
+      "strategy": "Weighted Blanket",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 3
+    },
+    {
+      "id": 124,
+      "strategy": "Slow Breathing",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 3
+    },
+    {
+      "id": 125,
+      "strategy": "Self-Soothing Touch",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 3
+    },
+    {
+      "id": 126,
+      "strategy": "Calming Music",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 3
+    },
+    {
+      "id": 127,
+      "strategy": "Aromatherapy",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 3
+    },
+    {
+      "id": 128,
+      "strategy": "Shaking It Out",
+      "layer_id": 0,
+      "color_layer_id": 3,
+      "phase_id": 3
+    },
+    {
+      "id": 129,
+      "strategy": "Gentle Walk",
+      "layer_id": 0,
+      "color_layer_id": 3,
+      "phase_id": 3
+    },
+    {
+      "id": 130,
+      "strategy": "Confiding in a Friend",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 3
+    },
+    {
+      "id": 131,
+      "strategy": "Being Held",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 3
+    },
+    {
+      "id": 132,
+      "strategy": "Naming the Pattern",
+      "layer_id": 0,
+      "color_layer_id": 5,
+      "phase_id": 3
+    },
+    {
+      "id": 133,
+      "strategy": "Researching What You Feel",
+      "layer_id": 0,
+      "color_layer_id": 5,
+      "phase_id": 3
+    },
+    {
+      "id": 134,
+      "strategy": "Worry Journaling",
+      "layer_id": 0,
+      "color_layer_id": 6,
+      "phase_id": 3
+    },
+    {
+      "id": 135,
+      "strategy": "Expressing Feelings",
+      "layer_id": 0,
+      "color_layer_id": 6,
+      "phase_id": 3
+    },
+    {
+      "id": 136,
+      "strategy": "Time in Nature",
+      "layer_id": 0,
+      "color_layer_id": 6,
+      "phase_id": 3
+    },
+    {
+      "id": 137,
+      "strategy": "Observing Thoughts",
+      "layer_id": 0,
+      "color_layer_id": 7,
+      "phase_id": 3
+    },
+    {
+      "id": 138,
+      "strategy": "Labeling Emotions",
+      "layer_id": 0,
+      "color_layer_id": 7,
+      "phase_id": 3
+    },
+    {
+      "id": 139,
+      "strategy": "Grounding Meditation",
+      "layer_id": 0,
+      "color_layer_id": 7,
+      "phase_id": 3
+    },
+    {
+      "id": 140,
+      "strategy": "Letting Go Meditation",
+      "layer_id": 0,
+      "color_layer_id": 9,
+      "phase_id": 3
+    },
+    {
+      "id": 141,
+      "strategy": "Decluttering",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 4
+    },
+    {
+      "id": 142,
+      "strategy": "Resting",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 4
+    },
+    {
+      "id": 143,
+      "strategy": "Comfort Food",
+      "layer_id": 0,
+      "color_layer_id": 1,
+      "phase_id": 4
+    },
+    {
+      "id": 144,
+      "strategy": "Comfort Movie",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 4
+    },
+    {
+      "id": 145,
+      "strategy": "Nostalgic Music",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 4
+    },
+    {
+      "id": 146,
+      "strategy": "Easy Listening",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 4
+    },
+    {
+      "id": 147,
+      "strategy": "Slow Stretching",
+      "layer_id": 0,
+      "color_layer_id": 3,
+      "phase_id": 4
+    },
+    {
+      "id": 148,
+      "strategy": "Going Outside",
+      "layer_id": 0,
+      "color_layer_id": 3,
+      "phase_id": 4
+    },
+    {
+      "id": 149,
+      "strategy": "Low-Key Time with Friends",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 4
+    },
+    {
+      "id": 150,
+      "strategy": "Asking for Support",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 4
+    },
+    {
+      "id": 151,
+      "strategy": "Lowering the Bar",
+      "layer_id": 0,
+      "color_layer_id": 5,
+      "phase_id": 4
+    },
+    {
+      "id": 152,
+      "strategy": "Breaking Tasks Down",
+      "layer_id": 0,
+      "color_layer_id": 5,
+      "phase_id": 4
+    },
+    {
+      "id": 153,
+      "strategy": "Drawing",
+      "layer_id": 0,
+      "color_layer_id": 6,
+      "phase_id": 4
+    },
+    {
+      "id": 154,
+      "strategy": "Self-Forgiveness",
+      "layer_id": 0,
+      "color_layer_id": 6,
+      "phase_id": 4
+    },
+    {
+      "id": 155,
+      "strategy": "Accepting the Season",
+      "layer_id": 0,
+      "color_layer_id": 7,
+      "phase_id": 4
+    },
+    {
+      "id": 156,
+      "strategy": "Practicing Surrender",
+      "layer_id": 0,
+      "color_layer_id": 8,
+      "phase_id": 4
+    }
+  ],
+  "curriculum": [
+    {
+      "id": 1,
+      "layer_id": 1,
+      "phase_id": 1,
+      "dosage": "Medicinal",
+      "expression": "Commitment"
+    },
+    {
+      "id": 2,
+      "layer_id": 2,
+      "phase_id": 1,
+      "dosage": "Medicinal",
+      "expression": "Inspiration"
+    },
+    {
+      "id": 3,
+      "layer_id": 3,
+      "phase_id": 1,
+      "dosage": "Medicinal",
+      "expression": "Leading"
+    },
+    {
+      "id": 4,
+      "layer_id": 4,
+      "phase_id": 1,
+      "dosage": "Medicinal",
+      "expression": "Ambition"
+    },
+    {
+      "id": 5,
+      "layer_id": 5,
+      "phase_id": 1,
+      "dosage": "Medicinal",
+      "expression": "Hypothesize"
+    },
+    {
+      "id": 6,
+      "layer_id": 6,
+      "phase_id": 1,
+      "dosage": "Medicinal",
+      "expression": "Connection"
+    },
+    {
+      "id": 7,
+      "layer_id": 7,
+      "phase_id": 1,
+      "dosage": "Medicinal",
+      "expression": "Rebellion"
+    },
+    {
+      "id": 8,
+      "layer_id": 8,
+      "phase_id": 1,
+      "dosage": "Medicinal",
+      "expression": "Epiphany"
+    },
+    {
+      "id": 9,
+      "layer_id": 9,
+      "phase_id": 1,
+      "dosage": "Medicinal",
+      "expression": "Unification of Mind"
+    },
+    {
+      "id": 10,
+      "layer_id": 1,
+      "phase_id": 1,
+      "dosage": "Toxic",
+      "expression": "Overcommitment"
+    },
+    {
+      "id": 11,
+      "layer_id": 2,
+      "phase_id": 1,
+      "dosage": "Toxic",
+      "expression": "Grandiosity"
+    },
+    {
+      "id": 12,
+      "layer_id": 3,
+      "phase_id": 1,
+      "dosage": "Toxic",
+      "expression": "Dominating"
+    },
+    {
+      "id": 13,
+      "layer_id": 4,
+      "phase_id": 1,
+      "dosage": "Toxic",
+      "expression": "Voraciousness"
+    },
+    {
+      "id": 14,
+      "layer_id": 5,
+      "phase_id": 1,
+      "dosage": "Toxic",
+      "expression": "Assert"
+    },
+    {
+      "id": 15,
+      "layer_id": 6,
+      "phase_id": 1,
+      "dosage": "Toxic",
+      "expression": "Oversharing"
+    },
+    {
+      "id": 16,
+      "layer_id": 7,
+      "phase_id": 1,
+      "dosage": "Toxic",
+      "expression": "Mischief"
+    },
+    {
+      "id": 17,
+      "layer_id": 8,
+      "phase_id": 1,
+      "dosage": "Toxic",
+      "expression": "Delusion"
+    },
+    {
+      "id": 18,
+      "layer_id": 9,
+      "phase_id": 1,
+      "dosage": "Toxic",
+      "expression": "Worldly Desire"
+    },
+    {
+      "id": 19,
+      "layer_id": 1,
+      "phase_id": 2,
+      "dosage": "Medicinal",
+      "expression": "Diligence"
+    },
+    {
+      "id": 20,
+      "layer_id": 2,
+      "phase_id": 2,
+      "dosage": "Medicinal",
+      "expression": "Joy"
+    },
+    {
+      "id": 21,
+      "layer_id": 3,
+      "phase_id": 2,
+      "dosage": "Medicinal",
+      "expression": "Power-With"
+    },
+    {
+      "id": 22,
+      "layer_id": 4,
+      "phase_id": 2,
+      "dosage": "Medicinal",
+      "expression": "Attunement"
+    },
+    {
+      "id": 23,
+      "layer_id": 5,
+      "phase_id": 2,
+      "dosage": "Medicinal",
+      "expression": "Experiment"
+    },
+    {
+      "id": 24,
+      "layer_id": 6,
+      "phase_id": 2,
+      "dosage": "Medicinal",
+      "expression": "Belonging"
+    },
+    {
+      "id": 25,
+      "layer_id": 7,
+      "phase_id": 2,
+      "dosage": "Medicinal",
+      "expression": "Anarchy"
+    },
+    {
+      "id": 26,
+      "layer_id": 8,
+      "phase_id": 2,
+      "dosage": "Medicinal",
+      "expression": "Gnosis"
+    },
+    {
+      "id": 27,
+      "layer_id": 9,
+      "phase_id": 2,
+      "dosage": "Medicinal",
+      "expression": "Jhana"
+    },
+    {
+      "id": 28,
+      "layer_id": 1,
+      "phase_id": 2,
+      "dosage": "Toxic",
+      "expression": "Thriving"
+    },
+    {
+      "id": 29,
+      "layer_id": 2,
+      "phase_id": 2,
+      "dosage": "Toxic",
+      "expression": "Ecstasy"
+    },
+    {
+      "id": 30,
+      "layer_id": 3,
+      "phase_id": 2,
+      "dosage": "Toxic",
+      "expression": "Power-Over"
+    },
+    {
+      "id": 31,
+      "layer_id": 4,
+      "phase_id": 2,
+      "dosage": "Toxic",
+      "expression": "Leprosy"
+    },
+    {
+      "id": 32,
+      "layer_id": 5,
+      "phase_id": 2,
+      "dosage": "Toxic",
+      "expression": "Crusade"
+    },
+    {
+      "id": 33,
+      "layer_id": 6,
+      "phase_id": 2,
+      "dosage": "Toxic",
+      "expression": "Megalomania"
+    },
+    {
+      "id": 34,
+      "layer_id": 7,
+      "phase_id": 2,
+      "dosage": "Toxic",
+      "expression": "Chaos"
+    },
+    {
+      "id": 35,
+      "layer_id": 8,
+      "phase_id": 2,
+      "dosage": "Toxic",
+      "expression": "Psychosis"
+    },
+    {
+      "id": 36,
+      "layer_id": 9,
+      "phase_id": 2,
+      "dosage": "Toxic",
+      "expression": "Transmission Fixation"
+    },
+    {
+      "id": 37,
+      "layer_id": 1,
+      "phase_id": 3,
+      "dosage": "Medicinal",
+      "expression": "Steadiness"
+    },
+    {
+      "id": 38,
+      "layer_id": 2,
+      "phase_id": 3,
+      "dosage": "Medicinal",
+      "expression": "Introspectivity"
+    },
+    {
+      "id": 39,
+      "layer_id": 3,
+      "phase_id": 3,
+      "dosage": "Medicinal",
+      "expression": "Stepping Back"
+    },
+    {
+      "id": 40,
+      "layer_id": 4,
+      "phase_id": 3,
+      "dosage": "Medicinal",
+      "expression": "Discernment"
+    },
+    {
+      "id": 41,
+      "layer_id": 5,
+      "phase_id": 3,
+      "dosage": "Medicinal",
+      "expression": "Collect Data"
+    },
+    {
+      "id": 42,
+      "layer_id": 6,
+      "phase_id": 3,
+      "dosage": "Medicinal",
+      "expression": "Retirement"
+    },
+    {
+      "id": 43,
+      "layer_id": 7,
+      "phase_id": 3,
+      "dosage": "Medicinal",
+      "expression": "Organize"
+    },
+    {
+      "id": 44,
+      "layer_id": 8,
+      "phase_id": 3,
+      "dosage": "Medicinal",
+      "expression": "Receptivity"
+    },
+    {
+      "id": 45,
+      "layer_id": 9,
+      "phase_id": 3,
+      "dosage": "Medicinal",
+      "expression": "Metta and Meditative Joy"
+    },
+    {
+      "id": 46,
+      "layer_id": 1,
+      "phase_id": 3,
+      "dosage": "Toxic",
+      "expression": "Burnout"
+    },
+    {
+      "id": 47,
+      "layer_id": 2,
+      "phase_id": 3,
+      "dosage": "Toxic",
+      "expression": "Anxiety"
+    },
+    {
+      "id": 48,
+      "layer_id": 3,
+      "phase_id": 3,
+      "dosage": "Toxic",
+      "expression": "Crumbling"
+    },
+    {
+      "id": 49,
+      "layer_id": 4,
+      "phase_id": 3,
+      "dosage": "Toxic",
+      "expression": "Self-Medication"
+    },
+    {
+      "id": 50,
+      "layer_id": 5,
+      "phase_id": 3,
+      "dosage": "Toxic",
+      "expression": "Overlook Details"
+    },
+    {
+      "id": 51,
+      "layer_id": 6,
+      "phase_id": 3,
+      "dosage": "Toxic",
+      "expression": "Social Anxiety"
+    },
+    {
+      "id": 52,
+      "layer_id": 7,
+      "phase_id": 3,
+      "dosage": "Toxic",
+      "expression": "Discord"
+    },
+    {
+      "id": 53,
+      "layer_id": 8,
+      "phase_id": 3,
+      "dosage": "Toxic",
+      "expression": "Paranoia"
+    },
+    {
+      "id": 54,
+      "layer_id": 9,
+      "phase_id": 3,
+      "dosage": "Toxic",
+      "expression": "Agitation Due to Worry or Remorse"
+    },
+    {
+      "id": 55,
+      "layer_id": 1,
+      "phase_id": 4,
+      "dosage": "Medicinal",
+      "expression": "Security"
+    },
+    {
+      "id": 56,
+      "layer_id": 2,
+      "phase_id": 4,
+      "dosage": "Medicinal",
+      "expression": "Tranquility"
+    },
+    {
+      "id": 57,
+      "layer_id": 3,
+      "phase_id": 4,
+      "dosage": "Medicinal",
+      "expression": "Self-Acceptance"
+    },
+    {
+      "id": 58,
+      "layer_id": 4,
+      "phase_id": 4,
+      "dosage": "Medicinal",
+      "expression": "Conviction"
+    },
+    {
+      "id": 59,
+      "layer_id": 5,
+      "phase_id": 4,
+      "dosage": "Medicinal",
+      "expression": "Analyze"
+    },
+    {
+      "id": 60,
+      "layer_id": 6,
+      "phase_id": 4,
+      "dosage": "Medicinal",
+      "expression": "Unwinding"
+    },
+    {
+      "id": 61,
+      "layer_id": 7,
+      "phase_id": 4,
+      "dosage": "Medicinal",
+      "expression": "Establish"
+    },
+    {
+      "id": 62,
+      "layer_id": 8,
+      "phase_id": 4,
+      "dosage": "Medicinal",
+      "expression": "Absorption"
+    },
+    {
+      "id": 63,
+      "layer_id": 9,
+      "phase_id": 4,
+      "dosage": "Medicinal",
+      "expression": "Sustained Attention"
+    },
+    {
+      "id": 64,
+      "layer_id": 1,
+      "phase_id": 4,
+      "dosage": "Toxic",
+      "expression": "Grasping"
+    },
+    {
+      "id": 65,
+      "layer_id": 2,
+      "phase_id": 4,
+      "dosage": "Toxic",
+      "expression": "Self-Doubt"
+    },
+    {
+      "id": 66,
+      "layer_id": 3,
+      "phase_id": 4,
+      "dosage": "Toxic",
+      "expression": "Shame"
+    },
+    {
+      "id": 67,
+      "layer_id": 4,
+      "phase_id": 4,
+      "dosage": "Toxic",
+      "expression": "Rage"
+    },
+    {
+      "id": 68,
+      "layer_id": 5,
+      "phase_id": 4,
+      "dosage": "Toxic",
+      "expression": "Force it"
+    },
+    {
+      "id": 69,
+      "layer_id": 6,
+      "phase_id": 4,
+      "dosage": "Toxic",
+      "expression": "Alienation"
+    },
+    {
+      "id": 70,
+      "layer_id": 7,
+      "phase_id": 4,
+      "dosage": "Toxic",
+      "expression": "Confusion"
+    },
+    {
+      "id": 71,
+      "layer_id": 8,
+      "phase_id": 4,
+      "dosage": "Toxic",
+      "expression": "Horror"
+    },
+    {
+      "id": 72,
+      "layer_id": 9,
+      "phase_id": 4,
+      "dosage": "Toxic",
+      "expression": "Doubt"
+    },
+    {
+      "id": 73,
+      "layer_id": 1,
+      "phase_id": 5,
+      "dosage": "Medicinal",
+      "expression": "Planning"
+    },
+    {
+      "id": 74,
+      "layer_id": 2,
+      "phase_id": 5,
+      "dosage": "Medicinal",
+      "expression": "Convalescence"
+    },
+    {
+      "id": 75,
+      "layer_id": 3,
+      "phase_id": 5,
+      "dosage": "Medicinal",
+      "expression": "Following"
+    },
+    {
+      "id": 76,
+      "layer_id": 4,
+      "phase_id": 5,
+      "dosage": "Medicinal",
+      "expression": "Surrender"
+    },
+    {
+      "id": 77,
+      "layer_id": 5,
+      "phase_id": 5,
+      "dosage": "Medicinal",
+      "expression": "Synthesize"
+    },
+    {
+      "id": 78,
+      "layer_id": 6,
+      "phase_id": 5,
+      "dosage": "Medicinal",
+      "expression": "Repose"
+    },
+    {
+      "id": 79,
+      "layer_id": 7,
+      "phase_id": 5,
+      "dosage": "Medicinal",
+      "expression": "Order"
+    },
+    {
+      "id": 80,
+      "layer_id": 8,
+      "phase_id": 5,
+      "dosage": "Medicinal",
+      "expression": "Metabolism"
+    },
+    {
+      "id": 81,
+      "layer_id": 9,
+      "phase_id": 5,
+      "dosage": "Medicinal",
+      "expression": "Pleasure"
+    },
+    {
+      "id": 82,
+      "layer_id": 1,
+      "phase_id": 5,
+      "dosage": "Toxic",
+      "expression": "Overwhelm"
+    },
+    {
+      "id": 83,
+      "layer_id": 2,
+      "phase_id": 5,
+      "dosage": "Toxic",
+      "expression": "Self-Loathing"
+    },
+    {
+      "id": 84,
+      "layer_id": 3,
+      "phase_id": 5,
+      "dosage": "Toxic",
+      "expression": "Subjugation"
+    },
+    {
+      "id": 85,
+      "layer_id": 4,
+      "phase_id": 5,
+      "dosage": "Toxic",
+      "expression": "Misery"
+    },
+    {
+      "id": 86,
+      "layer_id": 5,
+      "phase_id": 5,
+      "dosage": "Toxic",
+      "expression": "Fail"
+    },
+    {
+      "id": 87,
+      "layer_id": 6,
+      "phase_id": 5,
+      "dosage": "Toxic",
+      "expression": "Isolation"
+    },
+    {
+      "id": 88,
+      "layer_id": 7,
+      "phase_id": 5,
+      "dosage": "Toxic",
+      "expression": "Bureaucracy"
+    },
+    {
+      "id": 89,
+      "layer_id": 8,
+      "phase_id": 5,
+      "dosage": "Toxic",
+      "expression": "Despair"
+    },
+    {
+      "id": 90,
+      "layer_id": 9,
+      "phase_id": 5,
+      "dosage": "Toxic",
+      "expression": "Aversion"
+    },
+    {
+      "id": 91,
+      "layer_id": 1,
+      "phase_id": 6,
+      "dosage": "Medicinal",
+      "expression": "Next Habit"
+    },
+    {
+      "id": 92,
+      "layer_id": 2,
+      "phase_id": 6,
+      "dosage": "Medicinal",
+      "expression": "Recuperation"
+    },
+    {
+      "id": 93,
+      "layer_id": 3,
+      "phase_id": 6,
+      "dosage": "Medicinal",
+      "expression": "Assembling"
+    },
+    {
+      "id": 94,
+      "layer_id": 4,
+      "phase_id": 6,
+      "dosage": "Medicinal",
+      "expression": "Catharsis"
+    },
+    {
+      "id": 95,
+      "layer_id": 5,
+      "phase_id": 6,
+      "dosage": "Medicinal",
+      "expression": "Question"
+    },
+    {
+      "id": 96,
+      "layer_id": 6,
+      "phase_id": 6,
+      "dosage": "Medicinal",
+      "expression": "Vulnerability"
+    },
+    {
+      "id": 97,
+      "layer_id": 7,
+      "phase_id": 6,
+      "dosage": "Medicinal",
+      "expression": "Disintegrate"
+    },
+    {
+      "id": 98,
+      "layer_id": 8,
+      "phase_id": 6,
+      "dosage": "Medicinal",
+      "expression": "Pattern-Seeking"
+    },
+    {
+      "id": 99,
+      "layer_id": 9,
+      "phase_id": 6,
+      "dosage": "Medicinal",
+      "expression": "Directed Attention"
+    },
+    {
+      "id": 100,
+      "layer_id": 1,
+      "phase_id": 6,
+      "dosage": "Toxic",
+      "expression": "New Plan"
+    },
+    {
+      "id": 101,
+      "layer_id": 2,
+      "phase_id": 6,
+      "dosage": "Toxic",
+      "expression": "Selfishness"
+    },
+    {
+      "id": 102,
+      "layer_id": 3,
+      "phase_id": 6,
+      "dosage": "Toxic",
+      "expression": "Revenge"
+    },
+    {
+      "id": 103,
+      "layer_id": 4,
+      "phase_id": 6,
+      "dosage": "Toxic",
+      "expression": "Self-Repression"
+    },
+    {
+      "id": 104,
+      "layer_id": 5,
+      "phase_id": 6,
+      "dosage": "Toxic",
+      "expression": "Presume"
+    },
+    {
+      "id": 105,
+      "layer_id": 6,
+      "phase_id": 6,
+      "dosage": "Toxic",
+      "expression": "Bitterness"
+    },
+    {
+      "id": 106,
+      "layer_id": 7,
+      "phase_id": 6,
+      "dosage": "Toxic",
+      "expression": "The Aftermath"
+    },
+    {
+      "id": 107,
+      "layer_id": 8,
+      "phase_id": 6,
+      "dosage": "Toxic",
+      "expression": "Belief Salience"
+    },
+    {
+      "id": 108,
+      "layer_id": 9,
+      "phase_id": 6,
+      "dosage": "Toxic",
+      "expression": "Laziness or Lethargy"
+    }
+  ],
+  "source": {
+    "repository": "Geoffe-Ga/WavelengthWatch",
+    "revision": "ebc4b1ce7829731661781fb60b6deaf024e3a2bd",
+    "directory": "backend/tools/data",
+    "sha256": {
+      "layer.csv": "e8675c19deb7ecb5318722cdf83c318ae14eda6e55e3b70b8be8076a0df23118",
+      "phase.csv": "c407f298faf61d1c4a49cbdfa931a5dfb9f84258738ab8724e8814dd11b612fd",
+      "strategy.csv": "90f30ee8a62e4b849a4ad03caccfd516c506a8195564443badfbef1dc3d691bc",
+      "curriculum.csv": "d1bf2a7e9702b547ad03f06603d217fd84f39ab714690d88e4e15b08a1e69b62"
+    }
+  }
+}
