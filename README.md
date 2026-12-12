@@ -20,7 +20,9 @@ path if your client runs outside the activated environment.
 
 Try asking: “Show me the layers and phases. Once I choose one of each, show me
 the curriculum and a strategy for that combination.” The connector looks up
-authored entries by catalog ID. You can inspect the
+authored entries by catalog ID. For example, ask for self-care invitations
+for Beige in the Bottoming Out phase. If a search returns several pages, your
+client can continue with the same filters and the returned `next_offset`. You can inspect the
 [tool definitions](wavelength_goblin/mcp.py) for the exact filters.
 
 ## Where the material comes from
@@ -30,3 +32,7 @@ works offline after installation and requires no journal or personal check-in.
 The catalog response includes the source revision and file hashes so a reader
 can trace the material back to its source. See the
 [bundled catalog](wavelength_goblin/catalog.json) for the records and provenance.
+
+The MIT identifier in the package metadata applies to the connector code.
+For the catalog’s separate attribution and redistribution terms, consult the
+[catalog licensing discussion](https://github.com/rubotpaul-assistant/wavelength-goblin/issues/6).
