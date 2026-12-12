@@ -27,11 +27,26 @@ def load_catalog() -> Catalog:
 CATALOG = load_catalog()
 
 
+def page(
+    rows: list[dict[str, object]], offset: int, limit: int | None
+) -> dict[str, object]:
+    """Slice one snapshot collection in source ID order after filtering."""
+    if limit is None and offset == 0:
+        return {"ok": True, "data": rows}
+    end = len(rows) if limit is None else offset + limit
+    return {
+        "ok": True,
+        "data": rows[offset:end],
+        "next_offset": end if end < len(rows) else None,
+    }
+
+
 def entries(
     rows: list[dict[str, object]],
     layer_key: str,
     layer_id: int | None,
     phase_id: int | None,
+    window: tuple[int, int | None],
 ) -> dict[str, object]:
     """Return matching rows in snapshot order, validating both public IDs."""
     for selected, options, field in (
@@ -53,4 +68,4 @@ def entries(
         if (layer_id is None or row[layer_key] == layer_id)
         and (phase_id is None or row["phase_id"] == phase_id)
     ]
-    return {"ok": True, "data": result}
+    return page(result, *window)

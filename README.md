@@ -101,6 +101,12 @@ Light (10) are valid catalog layers with no color-specific rows in this
 snapshot. Valid filters can return an empty list. Invalid IDs and unrecognized
 fields produce tool errors.
 
+All five reads accept optional `offset` (starting at 0) and `limit` (1–100).
+A paged result includes `next_offset`; use it with the same filters until it
+is null. Filtering happens before pagination. For `wavelength_get_catalog`,
+each page contains the same ID-ordered slice of each collection and includes
+the source revision. Omit both arguments for the original full response.
+
 The `Sources/` SwiftUI target displays a greeting. The catalog and its tools
 run in the Python package. The separate WavelengthWatch app is not required.
 

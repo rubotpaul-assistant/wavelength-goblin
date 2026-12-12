@@ -91,6 +91,15 @@ async def test_sdk_stdio_roundtrip() -> None:
         ]:
             assert (await client.call_tool(name, args)).isError
 
+        bad_pages: tuple[dict[str, int], ...] = (
+            {"offset": -1},
+            {"limit": 0},
+            {"limit": 101},
+            {"limit": True},
+        )
+        for args in bad_pages:
+            assert (await client.call_tool("wavelength_list_layers", args)).isError
+
         invalid = await client.call_tool("wavelength_get_curriculum", {"layer_id": -1})
         assert invalid.isError
         assert invalid.structuredContent == {
@@ -108,7 +117,39 @@ async def test_server_dispatch_checks_discovery_fields() -> None:
     """Keep advertised input schemas and execution in agreement."""
     tools = await server.list_tools()
     strategy = next(t for t in tools if t.name == "wavelength_get_strategies")
-    assert set(strategy.inputSchema["properties"]) == {"layer_id", "phase_id"}
+    assert set(strategy.inputSchema["properties"]) == {
+        "layer_id",
+        "phase_id",
+        "offset",
+        "limit",
+    }
     with pytest.raises(ToolError, match="Unknown argument"):
         await server.call_tool(strategy.name, {"color_layer_id": 1})
     assert await server.call_tool(strategy.name, {"layer_id": 1})
+
+
+def test_pages_reconstruct_the_snapshot_and_filtered_results() -> None:
+    """Reassemble deterministic ID-ordered pages without loss or duplication."""
+    for key in ("layers", "phases", "curriculum", "strategies"):
+        rows = []
+        offset = 0
+        while True:
+            result = wavelength_get_catalog(offset=offset, limit=50)
+            data = result["data"]
+            assert isinstance(data, dict)
+            rows.extend(data[key])
+            following = result["next_offset"]
+            if following is None:
+                break
+            assert isinstance(following, int)
+            assert following > offset
+            offset = following
+        assert rows == dict(CATALOG)[key]
+    assert wavelength_get_catalog(offset=300)["next_offset"] is None
+    page_size = 2
+    assert wavelength_list_layers(limit=page_size)["next_offset"] == page_size
+    assert wavelength_list_phases(offset=5, limit=2)["next_offset"] is None
+    result = wavelength_get_strategies(1, 5, offset=1, limit=1).structuredContent
+    assert result is not None
+    assert result["next_offset"] == page_size
+    assert [row["strategy"] for row in result["data"]] == ["Getting Comfy"]
