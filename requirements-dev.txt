@@ -1,3 +1,4 @@
+-r requirements.txt
 # Development dependencies
 # Testing
 pytest>=7.4.0

@@ -72,10 +72,16 @@ Tool success and domain failure use stable envelopes:
 
 ## Repository status
 
-The checked-in tree is being separated from imported WavelengthWatch reference
-code. Until the MCP package, its setup guide, and its installed-wheel smoke test
-are present on the default branch, treat the tool list above as the product
-contract rather than a claim that this checkout is ready for agent installation.
+The Workshop connector serves the five read-only catalog tools above. It bundles
+11 layers, six phases, curriculum expressions and self-care strategies from
+[WavelengthWatch revision ebc4b1c](https://github.com/Geoffe-Ga/WavelengthWatch/tree/ebc4b1ce7829731661781fb60b6deaf024e3a2bd/backend/tools/data).
+The catalog response includes the revision and SHA-256 hashes of the four source
+CSVs. Filters use the stable source IDs. Strategy searches use the strategy's
+color layer. Private check-ins, state and lifecycle tools are planned.
+
+Install the local connector with `python -m pip install .` and configure your
+MCP client's stdio command as `wavelength-goblin-mcp`. Railway uses the same
+package behind the Creekmasons Workshop gateway. The service is stateless.
 
 The authoritative implementation lives only in
 `rubotpaul-assistant/wavelength-goblin`. The upstream WavelengthWatch remote and
