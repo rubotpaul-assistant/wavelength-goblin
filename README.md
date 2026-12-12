@@ -1,9 +1,9 @@
 # Wavelength Goblin
 
 Wavelength Goblin is an agent-first interface to the Archetypal Wavelength. Its
-primary product surface is a local MCP server: agents can browse the wavelength
-catalog, record and revise private check-ins, manage an explicit current state,
-review observed transitions, and export or delete the owner's data.
+MCP server lets an assistant browse layers, phases, curriculum expressions and
+self-care strategies. The same five catalog tools run locally or through the
+Workshop pilot. This release has no journal or personal state to export.
 
 This repository is **not WavelengthWatch**. WavelengthWatch is a separate,
 read-only reference for the catalog vocabulary and existing journal semantics.
@@ -26,7 +26,8 @@ runtime, and the Goblin does not claim live connectivity to WavelengthWatch.
 
 ## Intended MCP surface
 
-The product contract comprises 15 tools:
+The design describes 15 tools. The five catalog tools are implemented. The ten
+private check-in and lifecycle tools below are planned.
 
 ### Catalog discovery
 
@@ -75,9 +76,39 @@ Tool success and domain failure use stable envelopes:
 The Workshop connector serves the five read-only catalog tools above. It bundles
 11 layers, six phases, curriculum expressions and self-care strategies from
 [WavelengthWatch revision ebc4b1c](https://github.com/Geoffe-Ga/WavelengthWatch/tree/ebc4b1ce7829731661781fb60b6deaf024e3a2bd/backend/tools/data).
-The catalog response includes the revision and SHA-256 hashes of the four source
-CSVs. Filters use the stable source IDs. Strategy searches use the strategy's
-color layer. Private check-ins, state and lifecycle tools are planned.
+The catalog response includes the revision and SHA-256 hashes of all four source
+CSVs. The upstream revision does not specify redistribution terms for the
+catalog. The MIT identifier in this project's metadata describes its code.
+Catalog attribution and terms are tracked in
+[issue #6](https://github.com/rubotpaul-assistant/wavelength-goblin/issues/6).
+
+### Try a catalog lookup
+
+1. Ask your assistant to list the layers and phases. Beige has ID 1 and
+   Bottoming Out has ID 5.
+2. Ask for self-care strategies for that pair. The tool call is
+   `wavelength_get_strategies(layer_id=1, phase_id=5)`. Its three entries
+   include “Readjusting posture.”
+3. For a curriculum expression, ask for
+   `wavelength_get_curriculum(layer_id=1, phase_id=1)` (Beige, Rising).
+   Each record retains the source's dosage label.
+
+There are 108 curriculum entries across 54 color/phase pairs and 156 strategies
+across 49 pairs. In strategy results, `layer_id: 0` identifies the Self-care
+category and `color_layer_id` identifies its color. The existing tool argument
+`layer_id` filters that color. Omit it for all colors. Self-care (0) and Clear
+Light (10) are valid catalog layers with no color-specific rows in this
+snapshot. Valid filters can return an empty list. Invalid IDs and unrecognized
+fields produce tool errors.
+
+All five reads accept optional `offset` (starting at 0) and `limit` (1–100).
+A paged result includes `next_offset`; use it with the same filters until it
+is null. Filtering happens before pagination. For `wavelength_get_catalog`,
+each page contains the same ID-ordered slice of each collection and includes
+the source revision. Omit both arguments for the original full response.
+
+The `Sources/` SwiftUI target displays a greeting. The catalog and its tools
+run in the Python package. The separate WavelengthWatch app is not required.
 
 Install the local connector with `python -m pip install .` and configure your
 MCP client's stdio command as `wavelength-goblin-mcp`. Railway uses the same
