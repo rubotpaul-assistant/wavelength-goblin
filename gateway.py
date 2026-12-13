@@ -17,6 +17,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 PRODUCT = os.environ["WORKSHOP_PRODUCT"]
 ORIGIN = "https://geoffe-gallinger.com"
@@ -30,9 +31,26 @@ ISSUER = os.environ["CLERK_ISSUER"]
 KEY = os.environ["WORKSHOP_SERVICE_KEY"]
 MIN_KEY_LENGTH = 32
 RpcMessage = dict[str, Any]
-if len(KEY) < MIN_KEY_LENGTH or not re.fullmatch(r"https://[a-zA-Z0-9.-]+", ISSUER):
+# The account service that checks every token. The token and the service key
+# travel on this connection, so plain HTTP is accepted only for a service on
+# Railway's private network; any other address must be HTTPS.
+ACCOUNT_SERVICE = os.getenv(
+    "CREEKMASONS_PRIVATE_ORIGIN", "http://creekmasons-auth.railway.internal:8080"
+)
+if (
+    len(KEY) < MIN_KEY_LENGTH
+    or not re.fullmatch(r"https://[a-zA-Z0-9.-]+", ISSUER)
+    or not re.fullmatch(
+        r"https://[a-zA-Z0-9.-]+(:[0-9]{1,5})?"
+        r"|http://[a-zA-Z0-9-]+\.railway\.internal(:[0-9]{1,5})?",
+        ACCOUNT_SERVICE,
+    )
+):
     msg = "Workshop service authentication configuration is missing"
     raise RuntimeError(msg)
+ACCOUNT = urlsplit(ACCOUNT_SERVICE)
+ACCOUNT_HOST = ACCOUNT.hostname or ""
+ACCOUNT_PORT = ACCOUNT.port  # Reading it here refuses a port that cannot exist.
 MAX_INPUT = 256 * 1024
 CAPACITY = threading.BoundedSemaphore(12)
 VERSIONS = {"2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"}
@@ -65,9 +83,12 @@ def authorize(bearer: str) -> tuple[str, set[str]]:
     """Resolve a bearer token to an isolated account and product grants."""
     if not re.fullmatch(r"Bearer oat_[^\s]{1,4000}", bearer, re.IGNORECASE):
         raise RequestError(401)
-    client = http.client.HTTPConnection(
-        "creekmasons-auth.railway.internal", 8080, timeout=8
+    connect = (
+        http.client.HTTPSConnection
+        if ACCOUNT.scheme == "https"
+        else http.client.HTTPConnection
     )
+    client = connect(ACCOUNT_HOST, ACCOUNT_PORT, timeout=8)
     try:
         client.request(
             "POST",
