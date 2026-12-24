@@ -11,7 +11,7 @@ pytest-xdist>=3.3.0
 jsonschema>=4.20.0
 
 # Code quality
-build>=1.2.2
+build>=1.6.1
 setuptools>=84.1.0
 ruff>=0.1.0
 pylint>=3.0.0
