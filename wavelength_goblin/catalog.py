@@ -17,14 +17,30 @@ class Catalog(TypedDict):
     strategies: list[dict[str, object]]
 
 
-def load_catalog() -> Catalog:
-    """Load the bundled, immutable catalog without a network connection."""
+class Bundle(Catalog):
+    """What scripts/python/build-catalog.py writes."""
+
+    retired_strategies: list[dict[str, object]]
+    fingerprint: str
+
+
+def load_bundle() -> Bundle:
+    """Load the bundled, immutable word list without a network connection."""
     raw = files("wavelength_goblin").joinpath("catalog.json").read_text("utf-8")
-    catalog: Catalog = json.loads(raw)
-    return catalog
+    bundle: Bundle = json.loads(raw)
+    return bundle
 
 
-CATALOG = load_catalog()
+BUNDLE = load_bundle()
+CATALOG: Catalog = {
+    "source": BUNDLE["source"],
+    "layers": BUNDLE["layers"],
+    "phases": BUNDLE["phases"],
+    "curriculum": BUNDLE["curriculum"],
+    "strategies": BUNDLE["strategies"],
+}
+# Never suggested. A past check-in can still name one.
+RETIRED_STRATEGIES = BUNDLE["retired_strategies"]
 
 
 def page(
