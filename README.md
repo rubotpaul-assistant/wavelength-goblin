@@ -25,6 +25,14 @@ for Beige in the Bottoming Out phase. If a search returns several pages, your
 client can continue with the same filters and the returned `next_offset`. You can inspect the
 [tool definitions](wavelength_goblin/mcp.py) for the exact filters.
 
+## Read your check-ins
+
+Someone who keeps a signed-in WavelengthWatch journal can ask about it: “How was
+last week?” `wavelength_list_check_ins` reads their own entries, by day, mode or
+phase. The goblin keeps no journal of its own and stores nothing between requests.
+It works only where the hosted goblin is connected to the journal. Anywhere else
+the tool says so, and never answers with an empty list.
+
 ## Where the material comes from
 
 The connector reads a bundled catalog drawn from WavelengthWatch. Browsing

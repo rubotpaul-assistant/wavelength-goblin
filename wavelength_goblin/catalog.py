@@ -57,14 +57,8 @@ def page(
     }
 
 
-def entries(
-    rows: list[dict[str, object]],
-    layer_key: str,
-    layer_id: int | None,
-    phase_id: int | None,
-    window: tuple[int, int | None],
-) -> dict[str, object]:
-    """Return matching rows in snapshot order, validating both public IDs."""
+def unknown_id(layer_id: int | None, phase_id: int | None) -> dict[str, object] | None:
+    """Return an error that names the ID that isn't in the catalog, if one isn't."""
     for selected, options, field in (
         (layer_id, CATALOG["layers"], "layer_id"),
         (phase_id, CATALOG["phases"], "phase_id"),
@@ -78,6 +72,20 @@ def entries(
                     "message": "Choose an ID from the catalog.",
                 },
             }
+    return None
+
+
+def entries(
+    rows: list[dict[str, object]],
+    layer_key: str,
+    layer_id: int | None,
+    phase_id: int | None,
+    window: tuple[int, int | None],
+) -> dict[str, object]:
+    """Return matching rows in snapshot order, validating both public IDs."""
+    problem = unknown_id(layer_id, phase_id)
+    if problem is not None:
+        return problem
     result = [
         row
         for row in rows

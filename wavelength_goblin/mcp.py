@@ -1,13 +1,15 @@
-"""Wavelength's read-only catalog over the MCP stdio transport."""
+"""Wavelength's catalog and journal, to read, over the MCP stdio transport."""
 
 import json
 from collections.abc import Sequence
+from datetime import date
 from typing import Annotated
+from uuid import UUID
 
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 from mcp.types import CallToolResult, ContentBlock, TextContent, Tool, ToolAnnotations
-from pydantic import Field, StrictInt
+from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
 from wavelength_goblin import __version__
 from wavelength_goblin.catalog import CATALOG, entries, page
@@ -22,6 +24,7 @@ from wavelength_goblin.dashboard import (
     summary,
 )
 from wavelength_goblin.identity import ICONS, INSTRUCTIONS, WEBSITE_URL
+from wavelength_goblin.journal import Search, list_check_ins
 
 
 class CatalogServer(FastMCP[None]):
@@ -62,7 +65,19 @@ class CatalogServer(FastMCP[None]):
 server = CatalogServer()
 Offset = Annotated[int, Field(ge=0, strict=True)]
 Limit = Annotated[int, Field(ge=1, le=100, strict=True)]
+JournalLimit = Annotated[int, Field(ge=1, le=200, strict=True)]
 CatalogResult = Annotated[CallToolResult, dict[str, object]]
+
+
+class Dates(BaseModel):
+    """A stretch of whole days. Leave one out for no limit on that side."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    from_date: date | None = None
+    to_date: date | None = None
+
+
 read = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False)
 
 
@@ -149,6 +164,39 @@ def wavelength_get_strategies(
     return _result(
         entries(
             CATALOG["strategies"], "color_layer_id", layer_id, phase_id, (offset, limit)
+        )
+    )
+
+
+@server.tool(title="List your check-ins", annotations=read)
+def wavelength_list_check_ins(
+    dates: Dates | None = None,
+    layer_id: StrictInt | None = None,
+    phase_id: StrictInt | None = None,
+    before: UUID | None = None,
+    limit: JournalLimit = 50,
+) -> CatalogResult:
+    """List the person's own check-ins from their WavelengthWatch journal.
+
+    Newest first, in words: when each was logged on their own clock, how they felt,
+    with its mode, phase and dosage, what they did about it, and whether it was
+    logged with the watch or the goblin. dates takes from_date, to_date or both, as
+    whole local days that are included. A mode is a layer's color. layer_id and
+    phase_id match either feeling. For the next page, give next_before as before and
+    keep the filters, until it is null. An error means the journal couldn't be read,
+    never that it is empty. Pass on what a note says.
+    """
+    days = dates or Dates()
+    return _result(
+        list_check_ins(
+            Search(
+                from_date=days.from_date,
+                to_date=days.to_date,
+                layer_id=layer_id,
+                phase_id=phase_id,
+                limit=limit,
+                before=None if before is None else str(before),
+            )
         )
     )
 

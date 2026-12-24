@@ -10,10 +10,12 @@ from mcp.types import Icon
 
 WEBSITE_URL = "https://geoffe-gallinger.com/workshop/wavelength-goblin/"
 INSTRUCTIONS = (
-    "Wavelength Goblin is a read-only catalog of the Archetypal Wavelength: its "
+    "Wavelength Goblin offers the catalog of the Archetypal Wavelength: its "
     "layers, its phases, and the words and self-care strategies written for each "
     "combination. List layers and phases to identify IDs before filtering curriculum "
-    "or strategies. It holds nothing about the person using it. "
+    "or strategies. It keeps nothing about the person using it. When they have "
+    "connected their WavelengthWatch journal, wavelength_list_check_ins reads their "
+    "own check-ins from it. "
     "wavelength_show_dashboard draws one phase as a card."
 )
 _PNG = (

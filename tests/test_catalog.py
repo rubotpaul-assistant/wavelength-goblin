@@ -84,6 +84,7 @@ async def test_sdk_stdio_roundtrip() -> None:
             "wavelength_get_catalog",
             "wavelength_get_curriculum",
             "wavelength_get_strategies",
+            "wavelength_list_check_ins",
             "wavelength_show_dashboard",
         }
         assert all(tool.annotations and tool.annotations.readOnlyHint for tool in tools)
