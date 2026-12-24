@@ -3,6 +3,7 @@
 import json
 import sys
 from base64 import b64decode
+from pathlib import Path
 
 import pytest
 from mcp import ClientSession, StdioServerParameters, stdio_client
@@ -27,6 +28,7 @@ WRITING_TOOLS = {
 }
 ICON_LIMIT = 10_000
 SERVER_INFO_LIMIT = 16_000
+DOCKERFILE = Path(__file__).parents[1] / "Dockerfile"
 
 
 def test_catalog_relationships() -> None:
@@ -223,6 +225,14 @@ async def test_server_dispatch_checks_discovery_fields() -> None:
     with pytest.raises(ToolError, match="Unknown argument"):
         await server.call_tool(strategy.name, {"color_layer_id": 1})
     assert await server.call_tool(strategy.name, {"layer_id": 1})
+
+
+@pytest.mark.asyncio
+async def test_everyone_who_may_read_gets_every_reading_tool() -> None:
+    """The gateway hides a tool that is missing from its list."""
+    offered = DOCKERFILE.read_text("utf-8").partition("WORKSHOP_READ_TOOLS=")[2]
+    tools = {tool.name for tool in await server.list_tools()}
+    assert set(offered.split()[0].split(",")) == tools - WRITING_TOOLS
 
 
 def test_pages_reconstruct_the_snapshot_and_filtered_results() -> None:

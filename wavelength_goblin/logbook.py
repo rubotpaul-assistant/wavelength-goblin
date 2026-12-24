@@ -88,6 +88,8 @@ def correct(
     def act() -> dict[str, object]:
         journal = Journal()
         row, zone = _find(journal, entry_id)
+        if row["added_by"] != "goblin":
+            return _refused(NOT_ADDED_HERE)
         if "logged_at" in said:
             clock = _clock_of(Logged.read(row, zone), zone)
             moment = _moment(said["logged_at"], clock, known=True)
@@ -132,10 +134,13 @@ def delete(entry_id: str) -> dict[str, object]:
     def act() -> dict[str, object]:
         journal = Journal()
         row, zone = _find(journal, entry_id)
+        if row["added_by"] != "goblin":
+            return _refused(NOT_ADDED_HERE)
         change = {"kind": "delete", "change_id": str(uuid4()), "entry_id": entry_id}
-        names = journal.names_for([row])
-        gone = {"deleted": Logged.read(row, zone).in_words(names)}
-        return _stored(journal, row, change, gone)
+        answer = _stored(journal, Logged.read(row, zone), change)
+        if "data" in answer:
+            answer["data"] = {"deleted": answer["data"]}
+        return answer
 
     return _nothing_changed(careful(act))
 
@@ -191,7 +196,7 @@ def _chosen_strategy(journal: Journal, said: Row) -> Row | None:
     """
     if said.get("own_strategy_id") is None:
         return {}
-    wanted = str(said["own_strategy_id"]).lower()
+    wanted = str(said["own_strategy_id"])
     for one in journal.own_strategies():
         if one["own_strategy_id"] == wanted and not one["archived"]:
             number = one["strategy_id"]
@@ -236,13 +241,16 @@ def _refused(reason: str) -> dict[str, object]:
 def _put(journal: Journal, row: Row, zone: tzinfo | None) -> dict[str, object]:
     kept = {name: value for name, value in row.items() if name != "added_by"}
     change = {"kind": "put", "change_id": str(uuid4()), **kept}
-    names = journal.names_for([row])
-    return _stored(journal, row, change, Logged.read(row, zone).in_words(names))
+    return _stored(journal, Logged.read(row, zone), change)
 
 
-def _stored(journal: Journal, row: Row, change: Row, told: Row) -> dict[str, object]:
-    """Store a change, and return what to tell the person."""
-    if row["added_by"] != "goblin":
-        return _refused(NOT_ADDED_HERE)
+def _stored(journal: Journal, logged: Logged, change: Row) -> dict[str, object]:
+    """Store a change, and return the check-in that it was about."""
+    # What can't be put into words isn't changed.
+    told = logged.in_words({})
     reason = journal.store(change)
-    return {"ok": True, "data": told} if reason is None else _refused(reason)
+    if reason is not None:
+        return _refused(reason)
+    # The change comes first: looking up a name takes time that it may need.
+    names = journal.names_for([logged.row])
+    return {"ok": True, "data": logged.in_words(names) if names else told}

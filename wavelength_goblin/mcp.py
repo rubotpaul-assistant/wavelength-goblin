@@ -244,8 +244,8 @@ def wavelength_list_own_strategies(phase_id: StrictInt | None = None) -> Catalog
 
     These are only theirs, so offer them beside wavelength_get_strategies. To log one,
     give its own_strategy_id. A mode is a layer's color. They add, rename and remove
-    them on the watch. An error means the journal couldn't be read, never that they
-    have none.
+    them on the watch, and it sends them when it syncs, so one may be missing here. An
+    error means the journal couldn't be read, never that they have none.
     """
     return _result(list_own_strategies(phase_id))
 
@@ -268,7 +268,7 @@ def wavelength_log_check_in(
     from wavelength_get_curriculum that they choose, medicinal or toxic, and a second
     one if they like. strategy_id is what they did about it, if anything, from
     wavelength_get_strategies, or own_strategy_id from wavelength_list_own_strategies.
-    A strategy can be logged on its own: then give no feeling, and make none up. Leave
+    If they only name a strategy, log it on its own and make up no feeling. Leave
     logged_at out for now. Otherwise give the time on their own clock, with its
     offset from UTC if you know it. Then tell them what the answer says was saved.
     """

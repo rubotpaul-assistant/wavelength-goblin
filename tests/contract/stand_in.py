@@ -42,10 +42,12 @@ class StandIn(HTTPServer):
         self.journal: dict[str, Any] = json.loads(ENTRIES.read_text("utf-8"))
         self.history: dict[str, Any] = json.loads(HISTORY.read_text("utf-8"))
         self.strategies: dict[str, Any] = json.loads(STRATEGIES.read_text("utf-8"))
+        self.strategies_status: int = HTTPStatus.OK
         # The goblin adds these two.
         del self.history["version"], self.history["goblin"]
         self.longest_page = 200
         self.asked: list[dict[str, str]] = []
+        self.paths: list[str] = []
         self.sent: list[dict[str, Any]] = []
         self.stored: set[str] = set()
         self.drops = 0
@@ -139,6 +141,7 @@ class Handler(BaseHTTPRequestHandler):
         address = urlsplit(self.path)
         query = {name: values[0] for name, values in parse_qs(address.query).items()}
         self.server.asked.append(query)
+        self.server.paths.append(address.path.removeprefix("/api/v2/journal/"))
         if self.server.drops:
             self.server.drops -= 1
             return
@@ -151,7 +154,7 @@ class Handler(BaseHTTPRequestHandler):
         elif address.path == "/api/v2/journal/history":
             status, body = HTTPStatus.OK, self.server.history
         elif address.path == "/api/v2/journal/strategies":
-            status, body = HTTPStatus.OK, self.server.strategies
+            status, body = self.server.strategies_status, self.server.strategies
         elif address.path.startswith("/api/v2/journal/entries/"):
             status, body = self.server.one(address.path.rpartition("/")[2])
         elif address.path != "/api/v2/journal/entries":
@@ -165,6 +168,7 @@ class Handler(BaseHTTPRequestHandler):
         length = int(self.headers["Content-Length"])
         sent = json.loads(self.rfile.read(length))
         self.server.sent.append(sent)
+        self.server.paths.append("sync")
         if self.server.instead_of_storing is not None:
             self.answer(*self.server.instead_of_storing, {})
             return

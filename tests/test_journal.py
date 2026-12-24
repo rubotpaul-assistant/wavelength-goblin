@@ -95,11 +95,13 @@ def test_check_ins_read_in_words(journal: StandIn) -> None:
     assert len(journal.asked) == 1 + 1
 
 
+@pytest.mark.parametrize("status", [200, 429, 503])
 def test_a_check_in_is_told_even_without_the_name_of_its_strategy(
-    journal: StandIn,
+    journal: StandIn, status: int
 ) -> None:
     """The name is a help. Going without it is better than no answer."""
     journal.strategies = {"detail": "not what was asked for"}
+    journal.strategies_status = status
     told = {row["entry_id"]: row["strategy"] for row in rows(Search())}
     assert told[entry_id(4)] == "one you added on the watch"
     assert told[entry_id(2)] == "Readjusting Posture"
@@ -149,7 +151,11 @@ def own_in(phase_id: int) -> list[dict[str, Any]]:
 
 @pytest.mark.parametrize(
     ("instead", "code"),
-    [((503, b"", {}), "UNREACHABLE"), ((200, b"{}", {}), "UNREADABLE")],
+    [
+        ((503, b"", {}), "UNREACHABLE"),
+        ((200, b"{}", {}), "UNREADABLE"),
+        ((200, b'{"strategies": {}}', {}), "UNREADABLE"),
+    ],
 )
 def test_strategies_that_cannot_be_read_never_look_like_none(
     journal: StandIn, instead: tuple[int, bytes, dict[str, str]], code: str
