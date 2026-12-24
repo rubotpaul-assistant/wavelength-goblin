@@ -96,7 +96,7 @@
   "strategies": [
     {
       "id": 1,
-      "strategy": "Readjusting posture",
+      "strategy": "Readjusting Posture",
       "layer_id": 0,
       "color_layer_id": 1,
       "phase_id": 5
@@ -124,7 +124,7 @@
     },
     {
       "id": 5,
-      "strategy": "Pranayama (Lion's Breath)",
+      "strategy": "Lion's Breath (Big Exhale)",
       "layer_id": 0,
       "color_layer_id": 3,
       "phase_id": 5
@@ -137,13 +137,6 @@
       "phase_id": 5
     },
     {
-      "id": 7,
-      "strategy": "Baby Waterfall Conventions",
-      "layer_id": 0,
-      "color_layer_id": 8,
-      "phase_id": 5
-    },
-    {
       "id": 8,
       "strategy": "One Pushup / One Squat",
       "layer_id": 0,
@@ -152,16 +145,9 @@
     },
     {
       "id": 9,
-      "strategy": "Wash face",
+      "strategy": "Washing Your Face",
       "layer_id": 0,
       "color_layer_id": 1,
-      "phase_id": 6
-    },
-    {
-      "id": 10,
-      "strategy": "Kirtan",
-      "layer_id": 0,
-      "color_layer_id": 2,
       "phase_id": 6
     },
     {
@@ -180,7 +166,7 @@
     },
     {
       "id": 13,
-      "strategy": "Somatic Meditation",
+      "strategy": "Body Scan Meditation",
       "layer_id": 0,
       "color_layer_id": 3,
       "phase_id": 6
@@ -207,38 +193,10 @@
       "phase_id": 6
     },
     {
-      "id": 17,
-      "strategy": "Husband Time",
-      "layer_id": 0,
-      "color_layer_id": 4,
-      "phase_id": 6
-    },
-    {
       "id": 18,
       "strategy": "Cold Shower",
       "layer_id": 0,
       "color_layer_id": 1,
-      "phase_id": 1
-    },
-    {
-      "id": 19,
-      "strategy": "Clairaudient Practice",
-      "layer_id": 0,
-      "color_layer_id": 2,
-      "phase_id": 1
-    },
-    {
-      "id": 20,
-      "strategy": "Divination",
-      "layer_id": 0,
-      "color_layer_id": 2,
-      "phase_id": 1
-    },
-    {
-      "id": 21,
-      "strategy": "Dog Walkin Shamanism",
-      "layer_id": 0,
-      "color_layer_id": 2,
       "phase_id": 1
     },
     {
@@ -250,23 +208,9 @@
     },
     {
       "id": 23,
-      "strategy": "Metta Meditation",
+      "strategy": "Wishing Others Well",
       "layer_id": 0,
       "color_layer_id": 4,
-      "phase_id": 1
-    },
-    {
-      "id": 24,
-      "strategy": "Dad Time",
-      "layer_id": 0,
-      "color_layer_id": 4,
-      "phase_id": 1
-    },
-    {
-      "id": 25,
-      "strategy": "Pranayama (Wim Hof)",
-      "layer_id": 0,
-      "color_layer_id": 5,
       "phase_id": 1
     },
     {
@@ -278,7 +222,7 @@
     },
     {
       "id": 27,
-      "strategy": "Pranayama (Alternate Nostril)",
+      "strategy": "Alternate Nostril Breathing",
       "layer_id": 0,
       "color_layer_id": 5,
       "phase_id": 1
@@ -306,7 +250,7 @@
     },
     {
       "id": 31,
-      "strategy": "Meditation Micro-Retreats",
+      "strategy": "Short Meditation Break",
       "layer_id": 0,
       "color_layer_id": 8,
       "phase_id": 1
@@ -327,65 +271,16 @@
     },
     {
       "id": 34,
-      "strategy": "Compassion Practice",
+      "strategy": "Doing Something Kind",
       "layer_id": 0,
       "color_layer_id": 4,
-      "phase_id": 2
-    },
-    {
-      "id": 35,
-      "strategy": "Samatha Vipassana",
-      "layer_id": 0,
-      "color_layer_id": 7,
-      "phase_id": 2
-    },
-    {
-      "id": 36,
-      "strategy": "Kombucha",
-      "layer_id": 0,
-      "color_layer_id": 7,
-      "phase_id": 2
-    },
-    {
-      "id": 37,
-      "strategy": "Magick",
-      "layer_id": 0,
-      "color_layer_id": 8,
-      "phase_id": 2
-    },
-    {
-      "id": 38,
-      "strategy": "Meditation Retreats",
-      "layer_id": 0,
-      "color_layer_id": 9,
       "phase_id": 2
     },
     {
       "id": 39,
-      "strategy": "Eating Something Grounding",
+      "strategy": "Eating Something Hearty",
       "layer_id": 0,
       "color_layer_id": 1,
-      "phase_id": 3
-    },
-    {
-      "id": 40,
-      "strategy": "Spending Time in Crowded Places",
-      "layer_id": 0,
-      "color_layer_id": 4,
-      "phase_id": 3
-    },
-    {
-      "id": 41,
-      "strategy": "I Belong Here Ritual",
-      "layer_id": 0,
-      "color_layer_id": 4,
-      "phase_id": 3
-    },
-    {
-      "id": 42,
-      "strategy": "Clairsentient Practice with Loved Ones",
-      "layer_id": 0,
-      "color_layer_id": 4,
       "phase_id": 3
     },
     {
@@ -397,30 +292,23 @@
     },
     {
       "id": 44,
-      "strategy": "Pranayama (4/7/8)",
+      "strategy": "4-7-8 Breathing",
       "layer_id": 0,
       "color_layer_id": 5,
       "phase_id": 3
     },
     {
       "id": 45,
-      "strategy": "Pranayama (Box Breathing)",
+      "strategy": "Box Breathing",
       "layer_id": 0,
       "color_layer_id": 5,
       "phase_id": 3
     },
     {
       "id": 46,
-      "strategy": "5-4-3-2-1 Technique",
+      "strategy": "5-4-3-2-1 Senses Check",
       "layer_id": 0,
       "color_layer_id": 1,
-      "phase_id": 3
-    },
-    {
-      "id": 47,
-      "strategy": "Anti-Anxiety Meds",
-      "layer_id": 0,
-      "color_layer_id": 7,
       "phase_id": 3
     },
     {
@@ -558,14 +446,14 @@
     },
     {
       "id": 67,
-      "strategy": "Surrendering to the Cycle",
+      "strategy": "Remembering This Will Pass",
       "layer_id": 0,
       "color_layer_id": 8,
       "phase_id": 5
     },
     {
       "id": 68,
-      "strategy": "Resting in Awareness",
+      "strategy": "Just Being for a Moment",
       "layer_id": 0,
       "color_layer_id": 9,
       "phase_id": 5
@@ -711,13 +599,6 @@
       "phase_id": 1
     },
     {
-      "id": 89,
-      "strategy": "Setting an Altar",
-      "layer_id": 0,
-      "color_layer_id": 2,
-      "phase_id": 1
-    },
-    {
       "id": 90,
       "strategy": "Dawn Walk",
       "layer_id": 0,
@@ -740,7 +621,7 @@
     },
     {
       "id": 93,
-      "strategy": "Power Posing",
+      "strategy": "Standing Tall",
       "layer_id": 0,
       "color_layer_id": 3,
       "phase_id": 1
@@ -817,7 +698,7 @@
     },
     {
       "id": 104,
-      "strategy": "Flow State Practice",
+      "strategy": "Getting Absorbed in Something",
       "layer_id": 0,
       "color_layer_id": 8,
       "phase_id": 1
@@ -838,14 +719,14 @@
     },
     {
       "id": 107,
-      "strategy": "Celebratory Ritual",
+      "strategy": "Celebrating a Win",
       "layer_id": 0,
       "color_layer_id": 2,
       "phase_id": 2
     },
     {
       "id": 108,
-      "strategy": "Ecstatic Dance",
+      "strategy": "Dancing It Out",
       "layer_id": 0,
       "color_layer_id": 3,
       "phase_id": 2
@@ -908,28 +789,28 @@
     },
     {
       "id": 117,
-      "strategy": "Equanimity Practice",
+      "strategy": "Taking a Calm Pause",
       "layer_id": 0,
       "color_layer_id": 7,
       "phase_id": 2
     },
     {
       "id": 118,
-      "strategy": "Presence Practice",
+      "strategy": "Noticing Where You Are",
       "layer_id": 0,
       "color_layer_id": 7,
       "phase_id": 2
     },
     {
       "id": 119,
-      "strategy": "Non-Grasping Practice",
+      "strategy": "Letting Good Moments Pass",
       "layer_id": 0,
       "color_layer_id": 8,
       "phase_id": 2
     },
     {
       "id": 120,
-      "strategy": "Metta for All Beings",
+      "strategy": "Wishing Everyone Well",
       "layer_id": 0,
       "color_layer_id": 9,
       "phase_id": 2
@@ -964,7 +845,7 @@
     },
     {
       "id": 125,
-      "strategy": "Self-Soothing Touch",
+      "strategy": "Hand on Your Heart",
       "layer_id": 0,
       "color_layer_id": 1,
       "phase_id": 3
@@ -1013,7 +894,7 @@
     },
     {
       "id": 132,
-      "strategy": "Naming the Pattern",
+      "strategy": "Noticing What Set You Off",
       "layer_id": 0,
       "color_layer_id": 5,
       "phase_id": 3
@@ -1069,7 +950,7 @@
     },
     {
       "id": 140,
-      "strategy": "Letting Go Meditation",
+      "strategy": "Letting One Thing Go",
       "layer_id": 0,
       "color_layer_id": 9,
       "phase_id": 3
@@ -1181,10 +1062,208 @@
     },
     {
       "id": 156,
-      "strategy": "Practicing Surrender",
+      "strategy": "Letting Go of Control",
       "layer_id": 0,
       "color_layer_id": 8,
       "phase_id": 4
+    },
+    {
+      "id": 157,
+      "strategy": "Listening to Birdsong",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 1
+    },
+    {
+      "id": 158,
+      "strategy": "Making a Cozy Corner",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 1
+    },
+    {
+      "id": 159,
+      "strategy": "Writing Down a Dream",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 1
+    },
+    {
+      "id": 160,
+      "strategy": "Playing with a Pet",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 1
+    },
+    {
+      "id": 161,
+      "strategy": "Sleeping on Big Decisions",
+      "layer_id": 0,
+      "color_layer_id": 7,
+      "phase_id": 2
+    },
+    {
+      "id": 162,
+      "strategy": "Remembering What Matters",
+      "layer_id": 0,
+      "color_layer_id": 8,
+      "phase_id": 2
+    },
+    {
+      "id": 163,
+      "strategy": "Stargazing",
+      "layer_id": 0,
+      "color_layer_id": 9,
+      "phase_id": 2
+    },
+    {
+      "id": 164,
+      "strategy": "Reminding Yourself You Belong",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 3
+    },
+    {
+      "id": 165,
+      "strategy": "Sitting Near Someone You Trust",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 3
+    },
+    {
+      "id": 166,
+      "strategy": "Sitting by Water",
+      "layer_id": 0,
+      "color_layer_id": 8,
+      "phase_id": 5
+    },
+    {
+      "id": 167,
+      "strategy": "Time with Someone You Love",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 6
+    }
+  ],
+  "retired_strategies": [
+    {
+      "id": 7,
+      "strategy": "Baby Waterfall Conventions",
+      "layer_id": 0,
+      "color_layer_id": 8,
+      "phase_id": 5
+    },
+    {
+      "id": 10,
+      "strategy": "Kirtan",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 6
+    },
+    {
+      "id": 17,
+      "strategy": "Husband Time",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 6
+    },
+    {
+      "id": 19,
+      "strategy": "Clairaudient Practice",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 1
+    },
+    {
+      "id": 20,
+      "strategy": "Divination",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 1
+    },
+    {
+      "id": 21,
+      "strategy": "Dog Walkin Shamanism",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 1
+    },
+    {
+      "id": 24,
+      "strategy": "Dad Time",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 1
+    },
+    {
+      "id": 25,
+      "strategy": "Pranayama (Wim Hof)",
+      "layer_id": 0,
+      "color_layer_id": 5,
+      "phase_id": 1
+    },
+    {
+      "id": 35,
+      "strategy": "Samatha Vipassana",
+      "layer_id": 0,
+      "color_layer_id": 7,
+      "phase_id": 2
+    },
+    {
+      "id": 36,
+      "strategy": "Kombucha",
+      "layer_id": 0,
+      "color_layer_id": 7,
+      "phase_id": 2
+    },
+    {
+      "id": 37,
+      "strategy": "Magick",
+      "layer_id": 0,
+      "color_layer_id": 8,
+      "phase_id": 2
+    },
+    {
+      "id": 38,
+      "strategy": "Meditation Retreats",
+      "layer_id": 0,
+      "color_layer_id": 9,
+      "phase_id": 2
+    },
+    {
+      "id": 40,
+      "strategy": "Spending Time in Crowded Places",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 3
+    },
+    {
+      "id": 41,
+      "strategy": "I Belong Here Ritual",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 3
+    },
+    {
+      "id": 42,
+      "strategy": "Clairsentient Practice with Loved Ones",
+      "layer_id": 0,
+      "color_layer_id": 4,
+      "phase_id": 3
+    },
+    {
+      "id": 47,
+      "strategy": "Anti-Anxiety Meds",
+      "layer_id": 0,
+      "color_layer_id": 7,
+      "phase_id": 3
+    },
+    {
+      "id": 89,
+      "strategy": "Setting an Altar",
+      "layer_id": 0,
+      "color_layer_id": 2,
+      "phase_id": 1
     }
   ],
   "curriculum": [
@@ -1947,13 +2026,14 @@
   ],
   "source": {
     "repository": "Geoffe-Ga/WavelengthWatch",
-    "revision": "ebc4b1ce7829731661781fb60b6deaf024e3a2bd",
+    "revision": "64b64e021d41be43343239de88b01259459b3d94",
     "directory": "backend/tools/data",
     "sha256": {
       "layer.csv": "e8675c19deb7ecb5318722cdf83c318ae14eda6e55e3b70b8be8076a0df23118",
       "phase.csv": "c407f298faf61d1c4a49cbdfa931a5dfb9f84258738ab8724e8814dd11b612fd",
-      "strategy.csv": "90f30ee8a62e4b849a4ad03caccfd516c506a8195564443badfbef1dc3d691bc",
+      "strategy.csv": "22303abe18d75a8a2fa4dca3c3c2f53d664522e2905c45b373d0c0eaefa8758f",
       "curriculum.csv": "d1bf2a7e9702b547ad03f06603d217fd84f39ab714690d88e4e15b08a1e69b62"
     }
-  }
+  },
+  "fingerprint": "fabcf00ff68d5b7db157c2f5a410d50ab04ad502ee7bfd8bbb397dbb861e7c4f"
 }

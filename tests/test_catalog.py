@@ -94,7 +94,7 @@ async def test_sdk_stdio_roundtrip() -> None:
             result.structuredContent
             == wavelength_get_strategies(1, 5).structuredContent
         )
-        assert "Readjusting posture" in json.dumps(result.structuredContent)
+        assert "Readjusting Posture" in json.dumps(result.structuredContent)
         bad = await client.call_tool("wavelength_get_strategies", {"layer_id": True})
         assert bad.isError
 

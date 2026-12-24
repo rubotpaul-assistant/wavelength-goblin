@@ -32,6 +32,7 @@ works offline after installation and requires no journal or personal check-in.
 The catalog response includes the source revision and file hashes so a reader
 can trace the material back to its source. See the
 [bundled catalog](wavelength_goblin/catalog.json) for the records and provenance.
+`scripts/python/build-catalog.py` rebuilds it from a WavelengthWatch commit.
 
 The MIT identifier in the package metadata applies to the connector code.
 For the catalog’s separate attribution and redistribution terms, consult the
