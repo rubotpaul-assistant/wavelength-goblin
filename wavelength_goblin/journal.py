@@ -1,4 +1,4 @@
-"""Someone's own check-ins, read from their WavelengthWatch journal.
+"""Someone's own check-ins, in their WavelengthWatch journal.
 
 The gateway hands each tool call the journal's address and a pass that opens one
 person's journal for a minute. Nothing is kept here. What the server answers is
@@ -9,7 +9,8 @@ import http.client
 import json
 import os
 import time as clock
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta, timezone, tzinfo
 from http import HTTPStatus
@@ -19,15 +20,13 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from wavelength_goblin.catalog import CATALOG, RETIRED_STRATEGIES, unknown_id
 
-# The gateway stops a call after 20 seconds, and then it can't say why. So nothing
-# new is started after 11, and no one step may wait longer than 4.
-SECONDS_PER_CALL = 11
-SECONDS_PER_STEP = 4
-PIECE = 64 * 1024
+# The gateway stops a call after 20 seconds, and then it can't say why. So the
+# journal gets 14 in all, and may not keep a connection waiting longer than 5.
+SECONDS_PER_CALL = 14
+SECONDS_PER_WAIT = 5
 LARGEST_ANSWER = 4 * 1024 * 1024
 SERVER_PAGE = 200
 PAGES_PER_CALL = 3
-NO_SUCH_ENTRY = "There is no such entry to go on from."
 # Nowhere is further than this ahead of UTC, or behind it.
 FURTHEST_AHEAD = timedelta(hours=14)
 FURTHEST_BEHIND = timedelta(hours=12)
@@ -48,6 +47,15 @@ TOO_MANY_REQUESTS = "TOO_MANY_REQUESTS"
 UNREACHABLE = "UNREACHABLE"
 UNREADABLE = "UNREADABLE"
 PLACE_IS_GONE = "PLACE_IS_GONE"
+NO_SUCH_CHECK_IN = "NO_SUCH_CHECK_IN"
+UNSURE = "UNSURE"
+# What the server says of an address that leads nowhere.
+NOT_FOUND = {
+    "There is no such entry to go on from.": PLACE_IS_GONE,
+    "There is no such entry.": NO_SUCH_CHECK_IN,
+    # What the server says when its journal is off.
+    "Not Found": NOT_CONNECTED,
+}
 MESSAGES = {
     NOT_CONNECTED: (
         "The WavelengthWatch journal isn't connected to Wavelength Goblin. The word "
@@ -68,6 +76,11 @@ MESSAGES = {
     ),
     PLACE_IS_GONE: (
         "The check-in to go on from has been deleted. Start again without before."
+    ),
+    NO_SUCH_CHECK_IN: "There is no such check-in. It may have been deleted.",
+    UNSURE: (
+        "The journal didn't say whether this was saved. List the check-ins around that "
+        "time to see, before trying again."
     ),
 }
 
@@ -98,6 +111,7 @@ class Journal:
         self._headers = {
             "Authorization": f"Bearer {entry_pass}",
             "Accept": "application/json",
+            "Content-Type": "application/json",
         }
         self._stop_at = clock.monotonic() + SECONDS_PER_CALL
 
@@ -105,45 +119,88 @@ class Journal:
         """Say whether it is too late to start anything new."""
         return clock.monotonic() >= self._stop_at
 
-    def ask(self, path: str, query: dict[str, str]) -> Row:
+    def ask(self, path: str, query: dict[str, str] | None = None) -> Row:
         """Read one answer, or raise what went wrong."""
-        target = f"/api/v2/journal/{path}?{urlencode(query)}"
+        target = f"{path}?{urlencode(query)}" if query else path
+        return self._try_twice("GET", target, None)
+
+    def store(self, change: Row) -> str | None:
+        """Send one change. Return None once it is stored, or why it wasn't."""
+        if self.out_of_time():
+            raise JournalError(UNREACHABLE)
+        # The same bytes, with the same IDs, however often they are sent.
+        body = json.dumps({"changes": [change]}).encode()
+        try:
+            answer = self._try_twice("POST", "sync", body)
+            if change["change_id"] in answer["accepted"]:
+                return None
+            return str(answer["rejected"][0]["reason"])
+        except JournalError as error:
+            if error.code in (UNREACHABLE, UNREADABLE):
+                raise JournalError(UNSURE) from None
+            raise
+        except (KeyError, IndexError, TypeError):
+            raise JournalError(UNSURE) from None
+
+    def _try_twice(self, method: str, path: str, body: bytes | None) -> Row:
         try:
             try:
-                return self._ask_once(target)
+                return self._send(method, path, body)
             except ConnectionError:
-                # Dropped halfway. Reading twice does no harm.
-                return self._ask_once(target)
+                return self._send_again(method, path, body)
         except (OSError, http.client.HTTPException):
             raise JournalError(UNREACHABLE) from None
 
-    def _ask_once(self, target: str) -> Row:
-        self._check_the_time()
+    def _send_again(self, method: str, path: str, body: bytes | None) -> Row:
+        """Send the same after a dropped connection, which does no harm."""
+        try:
+            return self._send(method, path, body)
+        except JournalError:
+            if body is None:
+                raise
+            # The first one may have been stored, whatever is said of this one.
+            raise JournalError(UNSURE) from None
+
+    def _send(self, method: str, path: str, body: bytes | None) -> Row:
+        """Send one request, and stop waiting for it when the call's time is up.
+
+        A connection's own limit starts over with every piece that arrives, so a
+        slow journal could hold the call for much longer.
+        """
+        remaining = self._stop_at - clock.monotonic()
+        if remaining <= 0:
+            raise TimeoutError
+        worker = ThreadPoolExecutor(max_workers=1)
+        try:
+            work = worker.submit(self._exchange, method, path, body)
+            return work.result(timeout=remaining)
+        finally:
+            # Don't wait for one that is too slow. The gateway ends this process.
+            worker.shutdown(wait=False)
+
+    def _exchange(self, method: str, path: str, body: bytes | None) -> Row:
         client = http.client.HTTPSConnection(
-            self._host, self._port, timeout=SECONDS_PER_STEP
+            self._host, self._port, timeout=SECONDS_PER_WAIT
         )
         try:
-            client.request("GET", target, headers=self._headers)
+            client.connect()
+            # Finding the journal can be slow too. Never write after giving up.
+            if self.out_of_time():
+                raise TimeoutError
+            client.request(method, f"/api/v2/journal/{path}", body, self._headers)
             response = client.getresponse()
             return understand(response, self._read(response))
         finally:
             client.close()
 
-    def _read(self, response: http.client.HTTPResponse) -> bytes:
-        raw = b""
-        self._check_the_time()
-        while piece := response.read1(PIECE):
-            raw += piece
-            if len(raw) > LARGEST_ANSWER:
-                raise JournalError(UNREADABLE)
-            self._check_the_time()
+    @staticmethod
+    def _read(response: http.client.HTTPResponse) -> bytes:
+        raw = response.read(LARGEST_ANSWER + 1)
+        if len(raw) > LARGEST_ANSWER:
+            raise JournalError(UNREADABLE)
         if response.length:
             raise ConnectionResetError
         return raw
-
-    def _check_the_time(self) -> None:
-        if self.out_of_time():
-            raise TimeoutError
 
 
 def understand(response: http.client.HTTPResponse, raw: bytes) -> Row:
@@ -172,11 +229,8 @@ def understand(response: http.client.HTTPResponse, raw: bytes) -> Row:
 def _what_is_not_found(answer: object) -> str:
     """Tell a deleted check-in from a journal that is switched off or away."""
     detail = answer.get("detail") if isinstance(answer, dict) else None
-    if detail == NO_SUCH_ENTRY:
-        return PLACE_IS_GONE
-    # What the server says when its journal is off. A host with no server behind
-    # it answers in words of its own.
-    return NOT_CONNECTED if detail == "Not Found" else UNREACHABLE
+    # A host with no server behind it answers in words of its own.
+    return NOT_FOUND.get(str(detail), UNREACHABLE)
 
 
 @dataclass(frozen=True)
@@ -193,9 +247,9 @@ class Search:
     def problem(self) -> dict[str, object] | None:
         """Refuse a search that nothing could fit, which would look empty."""
         if self.from_date and self.to_date and self.from_date > self.to_date:
-            return _refusal("from_date", "from_date must not be after to_date.")
+            return refusal("from_date", "from_date must not be after to_date.")
         if self.layer_id is not None and self.layer_id not in MODES:
-            return _refusal("layer_id", "No feelings belong to this layer.")
+            return refusal("layer_id", "No feelings belong to this layer.")
         return None
 
     def query(self) -> dict[str, str]:
@@ -231,7 +285,8 @@ class Search:
         )
 
 
-def _refusal(field: str, message: str) -> dict[str, object]:
+def refusal(field: str, message: str) -> dict[str, object]:
+    """Say which part of a request can't be used, before asking the journal."""
     error = {"code": "VALIDATION_ERROR", "field": field, "message": message}
     return {"ok": False, "error": error}
 
@@ -252,7 +307,7 @@ PHASES = _by_id(CATALOG["phases"])
 MODES = {row["layer_id"] for row in CATALOG["curriculum"]}
 
 
-def _zone(name: object) -> tzinfo | None:
+def zone_named(name: object) -> tzinfo | None:
     """Return the zone the watch last sent. The server says UTC for none."""
     if name in (None, "UTC"):
         return None
@@ -326,7 +381,7 @@ def _read(search: Search) -> Iterator[Logged | None]:
         rows, more = page["entries"], page["more"]
         if not isinstance(rows, list) or (more and not rows):
             raise TypeError
-        zone = _zone(page["time_zone"])
+        zone = zone_named(page["time_zone"])
         for row in rows:
             yield Logged.read(row, zone)
             before = row["entry_id"]
@@ -337,29 +392,35 @@ def _read(search: Search) -> Iterator[Logged | None]:
     yield None
 
 
+def careful(act: Callable[[], dict[str, object]]) -> dict[str, object]:
+    """Do something with the journal, and turn any failure into an answer."""
+    try:
+        return act()
+    except JournalError as error:
+        return error.answer()
+    except (KeyError, TypeError, ValueError, OverflowError):
+        # Never repeat what the journal said: it could hold a feeling.
+        return JournalError(UNREADABLE).answer()
+
+
 def list_check_ins(search: Search) -> dict[str, object]:
     """Return a page of someone's check-ins in words, or why it can't be read."""
     problem = unknown_id(search.layer_id, search.phase_id) or search.problem()
     if problem is not None:
         return problem
-    try:
-        return _page_of(search)
-    except JournalError as error:
-        return error.answer()
-    except (KeyError, TypeError, ValueError, OverflowError):
-        # Never repeat what was in it: it could hold a feeling.
-        return JournalError(UNREADABLE).answer()
+    return careful(lambda: _page_of(search))
 
 
 def read_history(days: int) -> dict[str, object]:
     """Return the numbers that the dashboard draws, or why they can't be read."""
-    try:
+
+    def act() -> dict[str, object]:
         history = Journal().ask("history", {"days": str(days)})
-    except JournalError as error:
-        return error.answer()
-    if not isinstance(history.get("empty"), bool):
-        return JournalError(UNREADABLE).answer()
-    return {**history, "version": 1, "goblin": "wavelength"}
+        if not isinstance(history["empty"], bool):
+            raise TypeError
+        return {**history, "version": 1, "goblin": "wavelength"}
+
+    return careful(act)
 
 
 def _page_of(search: Search) -> dict[str, object]:

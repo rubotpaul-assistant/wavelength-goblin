@@ -3,7 +3,8 @@
 entries.json and history-sample.json are what the real server answered for made-up
 check-ins, the second one as the goblin passes it on. The rules are those in its
 backend/docs/journal-sync.md: newest first, ``from`` included, ``to`` not, and
-``before`` names the last entry of the page before.
+``before`` names the last entry of the page before. A change counts once for its ID,
+and the goblin may change only what it added.
 """
 
 import json
@@ -19,6 +20,15 @@ from urllib.parse import parse_qs, urlsplit
 
 ENTRIES = Path(__file__).with_name("entries.json")
 HISTORY = Path(__file__).with_name("history-sample.json")
+FIELDS = {
+    "created_at",
+    "utc_offset_minutes",
+    "curriculum_id",
+    "secondary_curriculum_id",
+    "strategy_id",
+    "own_strategy_id",
+    "initiated_by",
+}
 VISITOR = "made-up-visitor"  # What a pass is here. It is only compared.
 
 
@@ -34,7 +44,12 @@ class StandIn(HTTPServer):
         del self.history["version"], self.history["goblin"]
         self.longest_page = 200
         self.asked: list[dict[str, str]] = []
+        self.sent: list[dict[str, Any]] = []
+        self.stored: set[str] = set()
         self.drops = 0
+        self.answers_to_lose = 0
+        self.instead_of_storing: tuple[int, bytes] | None = None
+        self.after_losing: tuple[int, bytes] | None = None
         self.instead: tuple[int, bytes, dict[str, str]] | None = None
 
     @property
@@ -58,6 +73,51 @@ class StandIn(HTTPServer):
         size = min(int(query["limit"]), self.longest_page)
         more = len(rows) > size
         return HTTPStatus.OK, {**self.journal, "entries": rows[:size], "more": more}
+
+    def one(self, entry_id: str) -> tuple[int, dict[str, Any]]:
+        """Return one entry as it stands."""
+        for row in self.journal["entries"]:
+            if row["entry_id"] == entry_id:
+                zone = self.journal["time_zone"]
+                return HTTPStatus.OK, {"time_zone": zone, "entry": row}
+        return HTTPStatus.NOT_FOUND, {"detail": "There is no such entry."}
+
+    def take(self, changes: list[dict[str, Any]]) -> dict[str, Any]:
+        """Store what the goblin may change, once for each change's ID."""
+        accepted, rejected = [], []
+        for index, change in enumerate(changes):
+            reason = self._refusal(change)
+            if reason is None:
+                self._store(change)
+                accepted.append(change["change_id"])
+            else:
+                refused = {"index": index, "change_id": change["change_id"]}
+                rejected.append({**refused, "reason": reason})
+        return {"accepted": accepted, "rejected": rejected, "changes": []}
+
+    def _refusal(self, change: dict[str, Any]) -> str | None:
+        put = change["kind"] == "put"
+        if set(change) != {"kind", "change_id", "entry_id"} | (
+            FIELDS if put else set()
+        ):
+            return "malformed"
+        if put and not "2020" <= change["created_at"][:4] <= "2100":
+            return "bad_date"
+        status, found = self.one(change["entry_id"])
+        if status == HTTPStatus.OK and found["entry"]["added_by"] != "goblin":
+            return "not_added_here"
+        return None
+
+    def _store(self, change: dict[str, Any]) -> None:
+        if change["change_id"] in self.stored:
+            return
+        self.stored.add(change["change_id"])
+        rows = self.journal["entries"]
+        rows[:] = [row for row in rows if row["entry_id"] != change["entry_id"]]
+        if change["kind"] == "put":
+            row = {name: change[name] for name in ("entry_id", *FIELDS)}
+            rows.append({**row, "added_by": "goblin"})
+            rows.sort(key=_moment, reverse=True)
 
 
 def _moment(row: dict[str, Any]) -> datetime:
@@ -88,11 +148,31 @@ class Handler(BaseHTTPRequestHandler):
             status, body = HTTPStatus.UNAUTHORIZED, {"detail": "Sign in."}
         elif address.path == "/api/v2/journal/history":
             status, body = HTTPStatus.OK, self.server.history
+        elif address.path.startswith("/api/v2/journal/entries/"):
+            status, body = self.server.one(address.path.rpartition("/")[2])
         elif address.path != "/api/v2/journal/entries":
             status, body = HTTPStatus.NOT_FOUND, {"detail": "Not Found"}
         else:
             status, body = self.server.page(query)
         self.answer(status, json.dumps(body).encode(), {})
+
+    def do_POST(self) -> None:
+        """Take the changes sent, and answer unless the test drops the answer."""
+        length = int(self.headers["Content-Length"])
+        sent = json.loads(self.rfile.read(length))
+        self.server.sent.append(sent)
+        if self.server.instead_of_storing is not None:
+            self.answer(*self.server.instead_of_storing, {})
+            return
+        assert self.headers["Authorization"] == f"Bearer {VISITOR}"
+        assert self.headers["Content-Type"] == "application/json"
+        assert self.path == "/api/v2/journal/sync"
+        said = self.server.take(sent["changes"])
+        if self.server.answers_to_lose:
+            self.server.answers_to_lose -= 1
+            self.server.instead_of_storing = self.server.after_losing
+            return
+        self.answer(HTTPStatus.OK, json.dumps(said).encode(), {})
 
     def answer(self, status: int, body: bytes, headers: dict[str, str]) -> None:
         """Send one answer."""

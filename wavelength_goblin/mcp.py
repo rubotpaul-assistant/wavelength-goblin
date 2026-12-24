@@ -1,17 +1,18 @@
-"""Wavelength's catalog and journal, to read, over the MCP stdio transport."""
+"""Wavelength's catalog, and someone's own journal, over MCP on stdio."""
 
 import json
+import re
 from collections.abc import Sequence
-from datetime import date
-from typing import Annotated
+from datetime import date, datetime
+from typing import Annotated, Literal
 from uuid import UUID
 
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 from mcp.types import CallToolResult, ContentBlock, TextContent, Tool, ToolAnnotations
-from pydantic import BaseModel, ConfigDict, Field, StrictInt
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StrictInt
 
-from wavelength_goblin import __version__
+from wavelength_goblin import __version__, logbook
 from wavelength_goblin.catalog import CATALOG, entries, page
 from wavelength_goblin.dashboard import (
     DESCRIPTION,
@@ -78,6 +79,32 @@ class Dates(BaseModel):
 
     from_date: date | None = None
     to_date: date | None = None
+
+
+def _with_a_time(said: object) -> object:
+    """Refuse a date alone, which would mean midnight, and a bare number."""
+    if said is not None and not re.match(r"\d{4}-\d\d-\d\d[T ]\d\d:\d\d", str(said)):
+        message = "Give the date and the time, like 2026-01-05T21:14-08:00."
+        raise ValueError(message)
+    return said
+
+
+LoggedAt = Annotated[datetime, BeforeValidator(_with_a_time)]
+Removable = Literal["second_curriculum_id", "strategy_id"]
+
+
+class Changes(BaseModel):
+    """What to change. What is left out or null stays as it was."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    curriculum_id: StrictInt | None = None
+    second_curriculum_id: StrictInt | None = None
+    strategy_id: StrictInt | None = None
+    logged_at: LoggedAt | None = None
+    remove: frozenset[Removable] = Field(
+        default=frozenset(), description="Name what to take off the check-in."
+    )
 
 
 read = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False)
@@ -201,6 +228,64 @@ def wavelength_list_check_ins(
             )
         )
     )
+
+
+add = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=False)
+change = ToolAnnotations(readOnlyHint=False, destructiveHint=True, openWorldHint=False)
+
+
+@server.tool(title="Log a check-in", annotations=add)
+def wavelength_log_check_in(
+    curriculum_id: StrictInt,
+    second_curriculum_id: StrictInt | None = None,
+    strategy_id: StrictInt | None = None,
+    logged_at: LoggedAt | None = None,
+) -> CatalogResult:
+    """Log how the person feels in the journal they share with their watch.
+
+    Settle the feeling with them first: show words from wavelength_get_curriculum and
+    let them choose one, or two. strategy_id is what they did about it, if anything.
+    Leave logged_at out for now. Otherwise give the time on their own clock, with its
+    offset from UTC if you know it. Then tell them what the answer says was saved.
+    """
+    return _result(
+        logbook.log(
+            {
+                "curriculum_id": curriculum_id,
+                "second_curriculum_id": second_curriculum_id,
+                "strategy_id": strategy_id,
+                "logged_at": logged_at,
+            }
+        )
+    )
+
+
+@server.tool(title="Correct a check-in", annotations=change)
+def wavelength_correct_check_in(entry_id: UUID, changes: Changes) -> CatalogResult:
+    """Change a check-in that was logged with the goblin. The rest of it stays.
+
+    Settle a new feeling with the person first, as when logging one. Give logged_at
+    on their own clock, with its offset from UTC if you know it.
+    entry_id comes from wavelength_list_check_ins or from logging it. A check-in
+    logged with the watch can only be changed on the watch.
+    """
+    return _result(
+        logbook.correct(
+            str(entry_id),
+            changes.model_dump(exclude_none=True, exclude={"remove"}),
+            frozenset(changes.remove),
+        )
+    )
+
+
+@server.tool(title="Delete a check-in", annotations=change)
+def wavelength_delete_check_in(entry_id: UUID) -> CatalogResult:
+    """Delete a check-in that was logged with the goblin. This can't be undone.
+
+    It also goes from the person's watch. A check-in logged with the watch can only be
+    deleted on the watch.
+    """
+    return _result(logbook.delete(str(entry_id)))
 
 
 @server.resource(

@@ -4,15 +4,15 @@ import http.client
 import importlib
 import json
 import logging
-from collections.abc import Iterator
 from datetime import date
 from pathlib import Path
+from threading import Event
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
-from tests.contract.stand_in import VISITOR, StandIn, running
+from tests.contract.stand_in import VISITOR, StandIn
 from wavelength_goblin import journal as reader
 from wavelength_goblin.journal import (
     SECONDS_PER_CALL,
@@ -35,17 +35,6 @@ RISING, WITHDRAWAL = 1, 3
 def entry_id(number: int) -> str:
     """Return the ID of a recorded check-in."""
     return f"00000000-0000-4000-8000-{number:012d}"
-
-
-@pytest.fixture
-def journal(monkeypatch: pytest.MonkeyPatch) -> Iterator[StandIn]:
-    """Give the goblin a pass to a stand-in journal, as the gateway does."""
-    with running() as server:
-        monkeypatch.setenv("WAVELENGTH_JOURNAL_URL", server.address)
-        monkeypatch.setenv("WAVELENGTH_JOURNAL_PASS", VISITOR)
-        # The stand-in has no certificate. The address must still say https.
-        monkeypatch.setattr(http.client, "HTTPSConnection", http.client.HTTPConnection)
-        yield server
 
 
 def rows(search: Search) -> list[dict[str, Any]]:
@@ -291,17 +280,33 @@ def test_an_answer_cut_short_is_asked_for_again(journal: StandIn) -> None:
     assert len(journal.asked) == len(("first", "second"))
 
 
-def test_a_journal_that_answers_drop_by_drop_is_given_up_on(
+def test_a_call_stops_when_its_time_is_up(
     journal: StandIn, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Each piece comes in time, but the call as a whole would not."""
-    seconds = iter(range(0, 1000, 3))
-    monkeypatch.setattr(reader, "PIECE", 1)
-    monkeypatch.setattr(reader, "clock", SimpleNamespace(monotonic=seconds.__next__))
+    """However the journal is slow, say so before the gateway gives up."""
+    never = Event()
+    done = Event()
+
+    def wait_for_good(_response: object) -> None:
+        never.wait()
+        done.set()
+
+    monkeypatch.setattr(reader, "SECONDS_PER_CALL", 0.05)
+    monkeypatch.setattr(http.client.HTTPConnection, "getresponse", wait_for_good)
     assert error()["code"] == "UNREACHABLE"
-    # It stopped at once instead of reading on to the end.
-    assert next(seconds) <= SECONDS_PER_CALL + 6
-    assert len(journal.asked) == 1
+    assert not done.is_set()
+    never.set()
+    assert done.wait(timeout=30)
+    assert len(journal.asked) <= 1
+
+
+def test_nothing_is_started_too_late(
+    journal: StandIn, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """There would be no time left for an answer."""
+    monkeypatch.setattr(reader, "SECONDS_PER_CALL", 0)
+    assert error()["code"] == "UNREACHABLE"
+    assert journal.asked == []
 
 
 def test_a_long_search_stops_in_time_and_says_so(

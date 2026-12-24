@@ -27,7 +27,6 @@ ORIGIN = "https://geoffe-gallinger.com"
 PATH = f"/workshop/{PRODUCT}-goblin/mcp"
 METADATA = "/.well-known/oauth-protected-resource" + PATH
 STATELESS = os.getenv("WORKSHOP_STATELESS") == "1"
-SCOPES = [PRODUCT + ":read"] if STATELESS else [PRODUCT + ":read", PRODUCT + ":write"]
 READ_TOOLS = frozenset(os.environ["WORKSHOP_READ_TOOLS"].split(","))
 COMMAND = shlex.split(os.environ["WORKSHOP_COMMAND"])
 ISSUER = os.environ["CLERK_ISSUER"]
@@ -66,6 +65,11 @@ if (JOURNAL_URL or JOURNAL_KEY) and (
     raise RuntimeError(msg)
 _ = urlsplit(JOURNAL_URL).port  # Reading it here refuses a port that cannot exist.
 PASS_SECONDS = 60
+# Set to 1 once Clerk knows the write permission. Asking for one that Clerk doesn't
+# know would stop everyone from signing in, so reading can start without it.
+JOURNAL_WRITES = os.getenv("WAVELENGTH_JOURNAL_WRITES") == "1"
+READ_ONLY = STATELESS and not (JOURNAL_KEY and JOURNAL_WRITES)
+SCOPES = [PRODUCT + ":read"] if READ_ONLY else [PRODUCT + ":read", PRODUCT + ":write"]
 MAX_INPUT = 256 * 1024
 CAPACITY = threading.BoundedSemaphore(12)
 # The one page this server offers a chat to draw (MCP Apps). It holds no account
@@ -93,7 +97,6 @@ class Grant(NamedTuple):
     # The person's own ID at Clerk, which their journal is kept under. Empty when
     # the account service doesn't say.
     person: str = ""
-    may_write_journal: bool = False
 
 
 def account_grant(grant: RpcMessage) -> Grant:
@@ -115,7 +118,6 @@ def account_grant(grant: RpcMessage) -> Grant:
         hashlib.sha256(subject.encode()).hexdigest(),
         set(grant["scopes"]).intersection(SCOPES),
         person,
-        PRODUCT + ":write" in grant["scopes"],
     )
 
 
@@ -150,7 +152,8 @@ def journal_access(message: RpcMessage, grant: Grant) -> dict[str, str]:
     ):
         return {}
     # A tool that only reads gets a pass that only reads, whoever asks.
-    may_write = grant.may_write_journal and message["params"]["name"] not in READ_TOOLS
+    writes = message["params"]["name"] not in READ_TOOLS
+    may_write = writes and PRODUCT + ":write" in grant.scopes
     return {
         "WAVELENGTH_JOURNAL_URL": JOURNAL_URL,
         "WAVELENGTH_JOURNAL_PASS": journal_pass(

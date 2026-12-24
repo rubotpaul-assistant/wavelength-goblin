@@ -33,6 +33,10 @@ phase. The goblin keeps no journal of its own and stores nothing between request
 It works only where the hosted goblin is connected to the journal. Anywhere else
 the tool says so, and never answers with an empty list.
 
+With permission to write, `wavelength_log_check_in`, `wavelength_correct_check_in`
+and `wavelength_delete_check_in` work on the same journal the watch uses. The last
+two only touch check-ins that were logged through the goblin.
+
 `wavelength_show_history` counts the last 7 to 730 days for the dashboard page. Its
 answer is described in `tests/contract/history-schema.json`, and
 `tests/contract/history-sample.json` holds one with made-up numbers.
