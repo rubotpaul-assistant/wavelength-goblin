@@ -1,9 +1,11 @@
 """Streamable HTTP transport for an isolated Workshop stdio server."""
 
 import asyncio
+import base64
 import contextlib
 import fcntl
 import hashlib
+import hmac
 import http.client
 import json
 import os
@@ -13,10 +15,11 @@ import socket
 import subprocess
 import tempfile
 import threading
+import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 from urllib.parse import urlsplit
 
 PRODUCT = os.environ["WORKSHOP_PRODUCT"]
@@ -51,6 +54,18 @@ if (
 ACCOUNT = urlsplit(ACCOUNT_SERVICE)
 ACCOUNT_HOST = ACCOUNT.hostname or ""
 ACCOUNT_PORT = ACCOUNT.port  # Reading it here refuses a port that cannot exist.
+# The WavelengthWatch server that keeps people's journals, and the key shared with
+# it. Set neither and the tools are never given a pass.
+JOURNAL_URL = os.getenv("WAVELENGTH_JOURNAL_URL", "")
+JOURNAL_KEY = os.getenv("WAVELENGTH_JOURNAL_KEY", "")
+if (JOURNAL_URL or JOURNAL_KEY) and (
+    len(JOURNAL_KEY.strip()) < MIN_KEY_LENGTH
+    or not re.fullmatch(r"https://[a-zA-Z0-9.-]+(:[0-9]{1,5})?", JOURNAL_URL)
+):
+    msg = "The journal's address or key is missing or can't be used"
+    raise RuntimeError(msg)
+_ = urlsplit(JOURNAL_URL).port  # Reading it here refuses a port that cannot exist.
+PASS_SECONDS = 60
 MAX_INPUT = 256 * 1024
 CAPACITY = threading.BoundedSemaphore(12)
 # The one page this server offers a chat to draw (MCP Apps). It holds no account
@@ -70,7 +85,18 @@ class RequestError(Exception):
         self.status = status
 
 
-def account_grant(grant: RpcMessage) -> tuple[str, set[str]]:
+class Grant(NamedTuple):
+    """What one checked token allows."""
+
+    account: str
+    scopes: set[str]
+    # The person's own ID at Clerk, which their journal is kept under. Empty when
+    # the account service doesn't say.
+    person: str = ""
+    may_write_journal: bool = False
+
+
+def account_grant(grant: RpcMessage) -> Grant:
     """Validate and reduce an authorization response to product-local scope."""
     subject = grant["account_id"]
     if (
@@ -80,12 +106,60 @@ def account_grant(grant: RpcMessage) -> tuple[str, set[str]]:
     ):
         msg = "invalid grant"
         raise ValueError(msg)
-    return hashlib.sha256(subject.encode()).hexdigest(), set(
-        grant["scopes"]
-    ).intersection(SCOPES)
+    person = grant.get("clerk_user_id")
+    if not isinstance(person, str) or not re.fullmatch(
+        r"user_[a-zA-Z0-9]{1,64}", person
+    ):
+        person = ""
+    return Grant(
+        hashlib.sha256(subject.encode()).hexdigest(),
+        set(grant["scopes"]).intersection(SCOPES),
+        person,
+        PRODUCT + ":write" in grant["scopes"],
+    )
 
 
-def authorize(bearer: str) -> tuple[str, set[str]]:
+def text(raw: bytes) -> str:
+    """Write bytes in base64url, without padding."""
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
+
+
+def journal_pass(person: str, *, may_write: bool, now: int) -> str:
+    """Sign a pass to one person's journal, good for a minute."""
+    claims = {
+        "aud": "wavelength-journal",
+        "sub": person,
+        "scopes": ["read", "write"] if may_write else ["read"],
+        "iat": now,
+        "exp": now + PASS_SECONDS,
+    }
+    signed = "wavelength-pass-v1." + text(
+        json.dumps(claims, separators=(",", ":")).encode()
+    )
+    digest = hmac.new(JOURNAL_KEY.encode(), signed.encode(), hashlib.sha256).digest()
+    return f"{signed}.{text(digest)}"
+
+
+def journal_access(message: RpcMessage, grant: Grant) -> dict[str, str]:
+    """Return what a tool needs to open this person's journal, if it may."""
+    if (
+        not JOURNAL_KEY
+        or not grant.person
+        or PRODUCT + ":read" not in grant.scopes
+        or message["method"] != "tools/call"
+    ):
+        return {}
+    # A tool that only reads gets a pass that only reads, whoever asks.
+    may_write = grant.may_write_journal and message["params"]["name"] not in READ_TOOLS
+    return {
+        "WAVELENGTH_JOURNAL_URL": JOURNAL_URL,
+        "WAVELENGTH_JOURNAL_PASS": journal_pass(
+            grant.person, may_write=may_write, now=int(time.time())
+        ),
+    }
+
+
+def authorize(bearer: str) -> Grant:
     """Resolve a bearer token to an isolated account and product grants."""
     if not re.fullmatch(r"Bearer oat_[^\s]{1,4000}", bearer, re.IGNORECASE):
         raise RequestError(401)
@@ -114,15 +188,18 @@ def authorize(bearer: str) -> tuple[str, set[str]]:
         client.close()
 
 
-async def exchange(directory: Path, message: RpcMessage, version: str) -> RpcMessage:
+async def exchange(
+    directory: Path, message: RpcMessage, version: str, access: dict[str, str]
+) -> RpcMessage:
     """Run one negotiated RPC exchange with a fresh stdio server."""
-    # The tool process needs the account directory and runtime paths only.
+    # The tool process needs the account directory, runtime paths and its pass
+    # only. It is never handed the key that signs passes.
     env = {
         name: os.environ[name]
         for name in ("PATH", "PYTHONPATH", "LANG")
         if name in os.environ
     }
-    env.update(HOME=str(directory), WORKSHOP_DATA_DIR=str(directory))
+    env.update(access, HOME=str(directory), WORKSHOP_DATA_DIR=str(directory))
     child = await asyncio.create_subprocess_exec(
         *COMMAND,
         cwd=directory,
@@ -174,13 +251,14 @@ async def exchange(directory: Path, message: RpcMessage, version: str) -> RpcMes
         await child.communicate()
 
 
-def invoke(message: RpcMessage, subject: str, version: str) -> RpcMessage:
+def invoke(message: RpcMessage, grant: Grant, version: str) -> RpcMessage:
     """Serialize requests per account and limit adapter runtime."""
+    access = journal_access(message, grant)
     with contextlib.ExitStack() as stack:
         if STATELESS:
             directory = Path(stack.enter_context(tempfile.TemporaryDirectory()))
         else:
-            directory = Path("/data") / subject
+            directory = Path("/data") / grant.account
             directory.mkdir(mode=0o700, exist_ok=True)
             lock = stack.enter_context((directory / ".request.lock").open("a"))
             try:
@@ -189,7 +267,7 @@ def invoke(message: RpcMessage, subject: str, version: str) -> RpcMessage:
                 raise RequestError(429) from None
         try:
             return asyncio.run(
-                asyncio.wait_for(exchange(directory, message, version), 20)
+                asyncio.wait_for(exchange(directory, message, version, access), 20)
             )
         except (
             ValueError,
@@ -284,14 +362,14 @@ class Handler(BaseHTTPRequestHandler):
             raise RequestError(404)
         if self.headers.get("Origin", ORIGIN) != ORIGIN:
             raise RequestError(403)
-        subject, scopes = authorize(self.headers.get("Authorization", ""))
-        if not scopes:
+        grant = authorize(self.headers.get("Authorization", ""))
+        if not grant.scopes:
             raise RequestError(403)
         if self.command != "POST":
             return self.reply(405, Allow="POST")
-        return self.serve_rpc(subject, scopes)
+        return self.serve_rpc(grant)
 
-    def serve_rpc(self, subject: str, scopes: set[str]) -> None:
+    def serve_rpc(self, grant: Grant) -> None:
         """Validate MCP request framing and process protocol-level methods."""
         version = self.headers.get("MCP-Protocol-Version", "2025-03-26")
         if version not in VERSIONS:
@@ -318,12 +396,11 @@ class Handler(BaseHTTPRequestHandler):
                     "error": {"code": -32601, "message": "Method not found"},
                 },
             )
-        return self.serve_tool(message, subject, scopes, version)
+        return self.serve_tool(message, grant, version)
 
-    def serve_tool(
-        self, message: RpcMessage, subject: str, scopes: set[str], version: str
-    ) -> None:
+    def serve_tool(self, message: RpcMessage, grant: Grant, version: str) -> None:
         """Enforce grants for calls and tool discovery."""
+        scopes = grant.scopes
         method = message["method"]
         if method == "tools/call":
             params = message.get("params")
@@ -340,7 +417,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(
                     200, {"jsonrpc": "2.0", "id": message["id"], "error": error}
                 )
-        result = invoke(message, subject, version)
+        result = invoke(message, grant, version)
         if method == "initialize" and "result" in result:
             result["result"]["capabilities"] = {"tools": {}, "resources": {}}
         if method == "resources/list" and "result" in result:
