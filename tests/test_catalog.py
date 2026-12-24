@@ -91,6 +91,7 @@ async def test_sdk_stdio_roundtrip() -> None:
             "wavelength_get_curriculum",
             "wavelength_get_strategies",
             "wavelength_list_check_ins",
+            "wavelength_list_own_strategies",
             "wavelength_show_dashboard",
             "wavelength_show_history",
         } | WRITING_TOOLS
@@ -123,24 +124,32 @@ async def test_sdk_stdio_roundtrip() -> None:
             refused = await client.call_tool("wavelength_list_check_ins", wrong)
             assert refused.isError
         # Every argument is understood, and no journal is connected here.
-        check_ins = await client.call_tool(
-            "wavelength_list_check_ins",
-            {
-                "dates": {"from_date": "2026-01-01", "to_date": "2026-01-07"},
-                "layer_id": 1,
-                "phase_id": 1,
-                "before": "00000000-0000-4000-8000-000000000001",
-                "limit": 200,
-            },
+        searches: tuple[tuple[str, dict[str, object]], ...] = (
+            (
+                "wavelength_list_check_ins",
+                {
+                    "dates": {"from_date": "2026-01-01", "to_date": "2026-01-07"},
+                    "layer_id": 1,
+                    "phase_id": 1,
+                    "before": "00000000-0000-4000-8000-000000000001",
+                    "limit": 200,
+                },
+            ),
+            ("wavelength_list_own_strategies", {"phase_id": 1}),
         )
-        assert check_ins.isError
-        assert check_ins.structuredContent is not None
-        assert check_ins.structuredContent["error"]["code"] == "NOT_CONNECTED"
+        for name, search in searches:
+            found = await client.call_tool(name, search)
+            assert found.isError
+            assert found.structuredContent is not None
+            assert found.structuredContent["error"]["code"] == "NOT_CONNECTED"
 
         entry: dict[str, object] = {"entry_id": "00000000-0000-4000-8000-000000000001"}
         writes: tuple[tuple[str, dict[str, object], str], ...] = (
             ("log", {"curriculum_id": 1, "logged_at": "2026-01-05T21:14"}, ""),
+            ("log", {"strategy_id": 1}, ""),
+            ("log", {"own_strategy_id": entry["entry_id"]}, ""),
             ("log", {"curriculum_id": 9999}, "VALIDATION_ERROR"),
+            ("log", {}, "VALIDATION_ERROR"),
             ("correct", {**entry, "changes": {"remove": ["strategy_id"]}}, ""),
             # Null leaves a thing as it was, so this says nothing.
             (

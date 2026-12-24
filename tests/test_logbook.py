@@ -17,6 +17,9 @@ COMMITMENT, INSPIRATION, AMBITION = 1, 2, 4
 POSTURE, LEARNING, RETIRED = 1, 6, 7
 BY_THE_GOBLIN = "00000000-0000-4000-8000-000000000007"
 BY_THE_WATCH = "00000000-0000-4000-8000-000000000006"
+DOG_WALK = "00000000-0000-4000-8000-000000000900"
+KEPT_ONE = "00000000-0000-4000-8000-000000000901"
+REMOVED = "00000000-0000-4000-8000-000000000902"
 NOW = datetime(2026, 1, 10, 5, 14, 30, tzinfo=UTC)
 PACIFIC = timezone(timedelta(hours=-8))
 AT_NOON = datetime.fromisoformat("2026-01-09T12:00")
@@ -104,7 +107,7 @@ def test_a_time_that_could_be_anywhere_is_asked_about(journal: StandIn) -> None:
     "said",
     [
         {"curriculum_id": 9999},
-        {"curriculum_id": None},
+        {"curriculum_id": 1, "strategy_id": 1, "own_strategy_id": DOG_WALK},
         {"curriculum_id": COMMITMENT, "second_curriculum_id": 9999},
         {"curriculum_id": COMMITMENT, "strategy_id": 9999},
         # Past check-ins still name it, but it is no longer offered.
@@ -118,6 +121,81 @@ def test_only_what_the_catalog_offers_can_be_logged(
     assert refused(logbook.log(said)) == "VALIDATION_ERROR"
     assert refused(logbook.correct(BY_THE_GOBLIN, said)) == "VALIDATION_ERROR"
     assert (journal.asked, journal.sent) == ([], [])
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        {},
+        {"curriculum_id": None},
+        {"second_curriculum_id": INSPIRATION, "strategy_id": POSTURE},
+    ],
+)
+def test_a_check_in_says_something(journal: StandIn, said: dict[str, Any]) -> None:
+    """A feeling or a strategy, and never a second feeling without a first."""
+    assert refused(logbook.log(said)) == "VALIDATION_ERROR"
+    assert (journal.asked, journal.sent) == ([], [])
+
+
+def test_a_strategy_may_be_logged_on_its_own(journal: StandIn) -> None:
+    """No feeling is made up to go with it."""
+    saved = data(logbook.log({"strategy_id": POSTURE}))
+    assert saved == newest()
+    assert (saved["feeling"], saved["strategy"]) == (None, "Readjusting Posture")
+    [change] = journal.sent[0]["changes"]
+    assert change["curriculum_id"] is None
+
+    felt = data(logbook.correct(saved["entry_id"], {"curriculum_id": COMMITMENT}))
+    assert felt["feeling"]["feeling"] == "Commitment"
+
+
+def test_a_check_in_is_never_emptied(journal: StandIn) -> None:
+    """Without a feeling, the strategy is all there is. Delete it instead."""
+    alone = data(logbook.log({"strategy_id": POSTURE}))["entry_id"]
+    emptied = logbook.correct(alone, {}, frozenset({"strategy_id"}))
+    assert refused(emptied) == "VALIDATION_ERROR"
+    unplaced = logbook.correct(alone, {"second_curriculum_id": INSPIRATION})
+    assert refused(unplaced) == "VALIDATION_ERROR"
+    assert len(journal.sent) == 1
+
+
+@pytest.mark.parametrize(
+    ("chosen", "name", "strategy_id", "own_strategy_id"),
+    [
+        (DOG_WALK, "Dog walk", None, DOG_WALK),
+        (DOG_WALK.upper(), "Dog walk", None, DOG_WALK),
+        # The journal knows one that the app used to offer by its number.
+        (KEPT_ONE, "Baby Waterfall Conventions", RETIRED, None),
+    ],
+)
+def test_their_own_strategies_can_be_logged(
+    journal: StandIn,
+    chosen: str,
+    name: str,
+    strategy_id: int | None,
+    own_strategy_id: str | None,
+) -> None:
+    """The watch offers these beside everyone's, so the goblin does too."""
+    saved = data(logbook.log({"curriculum_id": COMMITMENT, "own_strategy_id": chosen}))
+    assert saved == newest()
+    assert saved["strategy"] == name
+    corrected = data(logbook.correct(BY_THE_GOBLIN, {"own_strategy_id": chosen}))
+    assert corrected["strategy"] == name
+    for sent in journal.sent:
+        [change] = sent["changes"]
+        assert change["strategy_id"] == strategy_id
+        assert change["own_strategy_id"] == own_strategy_id
+
+
+@pytest.mark.parametrize("chosen", [REMOVED, BY_THE_WATCH])
+def test_a_strategy_that_is_not_theirs_to_choose_is_refused(
+    journal: StandIn, chosen: str
+) -> None:
+    """One they removed is no longer offered, on the watch or here."""
+    said = {"curriculum_id": COMMITMENT, "own_strategy_id": chosen}
+    assert refused(logbook.log(said)) == "VALIDATION_ERROR"
+    assert refused(logbook.correct(BY_THE_GOBLIN, said)) == "VALIDATION_ERROR"
+    assert journal.sent == []
 
 
 def test_a_lost_answer_never_logs_twice(journal: StandIn) -> None:
@@ -213,6 +291,7 @@ def test_a_new_strategy_takes_the_place_of_their_own(journal: StandIn) -> None:
     row = journal.one(BY_THE_GOBLIN)[1]["entry"]
     row.update(strategy_id=None, own_strategy_id=BY_THE_WATCH)
     kept = data(logbook.correct(BY_THE_GOBLIN, {"curriculum_id": COMMITMENT}))
+    # Someone else's, as far as this journal knows.
     assert kept["strategy"] == "one you added on the watch"
     saved = data(logbook.correct(BY_THE_GOBLIN, {"strategy_id": LEARNING}))
     assert saved["strategy"] == "Learning"
@@ -254,6 +333,10 @@ def test_a_correction_that_says_nothing_is_refused(journal: StandIn) -> None:
         BY_THE_GOBLIN, {"strategy_id": LEARNING}, frozenset({"strategy_id"})
     )
     assert refused(both) == "VALIDATION_ERROR"
+    own = logbook.correct(
+        BY_THE_GOBLIN, {"own_strategy_id": DOG_WALK}, frozenset({"strategy_id"})
+    )
+    assert refused(own) == "VALIDATION_ERROR"
     assert journal.asked == []
 
 
