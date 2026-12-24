@@ -11,6 +11,16 @@ from pydantic import Field, StrictInt
 
 from wavelength_goblin import __version__
 from wavelength_goblin.catalog import CATALOG, entries, page
+from wavelength_goblin.dashboard import (
+    DESCRIPTION,
+    PAGE_META,
+    PAGE_TYPE,
+    PAGE_URI,
+    TOOL_META,
+    dashboard,
+    page_html,
+    summary,
+)
 from wavelength_goblin.identity import ICONS, INSTRUCTIONS, WEBSITE_URL
 
 
@@ -140,6 +150,35 @@ def wavelength_get_strategies(
         entries(
             CATALOG["strategies"], "color_layer_id", layer_id, phase_id, (offset, limit)
         )
+    )
+
+
+@server.resource(
+    PAGE_URI,
+    name="wavelength-dashboard",
+    title="Wavelength dashboard",
+    mime_type=PAGE_TYPE,
+    meta=PAGE_META,
+)
+def wavelength_dashboard_page() -> str:
+    """Draw the card that wavelength_show_dashboard returns."""
+    return page_html()
+
+
+@server.tool(
+    title="Show the dashboard",
+    description=DESCRIPTION,
+    annotations=read,
+    meta=TOOL_META,
+)
+def wavelength_show_dashboard(phase_id: StrictInt = 1) -> CatalogResult:
+    """Return one phase for the page to draw."""
+    data = dashboard(phase_id)
+    if data is None:
+        return _result(entries([], "layer_id", None, phase_id, (0, None)))
+    return CallToolResult(
+        content=[TextContent(type="text", text=summary(phase_id))],
+        structuredContent=data,
     )
 
 
