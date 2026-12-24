@@ -11,6 +11,7 @@ from pydantic import Field, StrictInt
 
 from wavelength_goblin import __version__
 from wavelength_goblin.catalog import CATALOG, entries, page
+from wavelength_goblin.identity import ICONS, INSTRUCTIONS, WEBSITE_URL
 
 
 class CatalogServer(FastMCP[None]):
@@ -20,8 +21,9 @@ class CatalogServer(FastMCP[None]):
         """Identify this application in the protocol handshake."""
         super().__init__(
             "wavelength-goblin",
-            instructions="List layers and phases to identify IDs before filtering "
-            "curriculum or strategies. This connector reads a catalog.",
+            instructions=INSTRUCTIONS,
+            website_url=WEBSITE_URL,
+            icons=ICONS,
             log_level="WARNING",
         )
         self._mcp_server.version = __version__
@@ -54,7 +56,7 @@ CatalogResult = Annotated[CallToolResult, dict[str, object]]
 read = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False)
 
 
-@server.tool(annotations=read)
+@server.tool(title="Browse the whole catalog", annotations=read)
 def wavelength_get_catalog(
     offset: Offset = 0, limit: Limit | None = None
 ) -> dict[str, object]:
@@ -83,7 +85,7 @@ def wavelength_get_catalog(
     }
 
 
-@server.tool(annotations=read)
+@server.tool(title="List layers", annotations=read)
 def wavelength_list_layers(
     offset: Offset = 0, limit: Limit | None = None
 ) -> dict[str, object]:
@@ -91,7 +93,7 @@ def wavelength_list_layers(
     return page(CATALOG["layers"], offset, limit)
 
 
-@server.tool(annotations=read)
+@server.tool(title="List phases", annotations=read)
 def wavelength_list_phases(
     offset: Offset = 0, limit: Limit | None = None
 ) -> dict[str, object]:
@@ -109,7 +111,7 @@ def _result(envelope: dict[str, object]) -> CallToolResult:
     )
 
 
-@server.tool(annotations=read)
+@server.tool(title="Look up curriculum", annotations=read)
 def wavelength_get_curriculum(
     layer_id: StrictInt | None = None,
     phase_id: StrictInt | None = None,
@@ -122,7 +124,7 @@ def wavelength_get_curriculum(
     )
 
 
-@server.tool(annotations=read)
+@server.tool(title="Look up self-care strategies", annotations=read)
 def wavelength_get_strategies(
     layer_id: StrictInt | None = None,
     phase_id: StrictInt | None = None,

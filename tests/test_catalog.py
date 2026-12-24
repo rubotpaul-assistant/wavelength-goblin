@@ -2,6 +2,7 @@
 
 import json
 import sys
+from base64 import b64decode
 
 import pytest
 from mcp import ClientSession, StdioServerParameters, stdio_client
@@ -17,6 +18,9 @@ from wavelength_goblin.mcp import (
     wavelength_list_layers,
     wavelength_list_phases,
 )
+
+ICON_LIMIT = 10_000
+SERVER_INFO_LIMIT = 16_000
 
 
 def test_catalog_relationships() -> None:
@@ -61,8 +65,19 @@ async def test_sdk_stdio_roundtrip() -> None:
         command=sys.executable, args=["-m", "wavelength_goblin.mcp"]
     )
     async with stdio_client(params) as pipes, ClientSession(*pipes) as client:
-        assert (await client.initialize()).serverInfo.version == __version__
+        handshake = await client.initialize()
+        assert handshake.serverInfo.version == __version__
         tools = (await client.list_tools()).tools
+        # Claude's limits: one inline PNG, 64 to 128 px, under 10 KB, in a serverInfo
+        # under about 16,000 characters.
+        icon = (handshake.serverInfo.icons or [])[0]
+        png = b64decode(icon.src.removeprefix("data:image/png;base64,"))
+        assert png[1:4] == b"PNG"
+        assert (int.from_bytes(png[16:20]), int.from_bytes(png[20:24])) == (128, 128)
+        assert len(png) < ICON_LIMIT
+        assert len(handshake.serverInfo.model_dump_json()) < SERVER_INFO_LIMIT
+        assert "Wavelength Goblin" in (handshake.instructions or "")
+        assert all(tool.title for tool in tools)
         assert {tool.name for tool in tools} == {
             "wavelength_list_layers",
             "wavelength_list_phases",
