@@ -45,7 +45,12 @@ def load(account_service: str | None = None, **settings: str) -> ModuleType:
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     with patch.dict(os.environ, ENVIRONMENT):
-        for name in (ACCOUNT_SERVICE, "WAVELENGTH_JOURNAL_URL", SIGNER):
+        for name in (
+            ACCOUNT_SERVICE,
+            "WAVELENGTH_JOURNAL_URL",
+            "WAVELENGTH_JOURNAL_WRITES",
+            SIGNER,
+        ):
             os.environ.pop(name, None)
         os.environ.update(settings)
         if account_service is not None:
@@ -352,6 +357,23 @@ class JournalPassTests(unittest.TestCase):
             assert {name for name in given if "JOURNAL" in name} == expected
             assert JOURNAL[SIGNER] not in json.dumps(given)
             assert "WORKSHOP_SERVICE_KEY" not in given
+
+    def test_writing_is_offered_only_once_it_is_switched_on(self) -> None:
+        """Ask Clerk for a permission it knows, or no one can sign in."""
+        read, write = "test:read", "test:write"
+        for settings, scopes in (
+            ({}, [read]),
+            ({"WAVELENGTH_JOURNAL_WRITES": "1"}, [read]),
+            (JOURNAL, [read]),
+            ({**JOURNAL, "WAVELENGTH_JOURNAL_WRITES": "0"}, [read]),
+            ({**JOURNAL, "WAVELENGTH_JOURNAL_WRITES": "1"}, [read, write]),
+        ):
+            module = load(**settings, WORKSHOP_STATELESS="1")
+            assert scopes == module.SCOPES
+            answer = {"account_id": "a", "scopes": [read, write]}
+            assert module.account_grant(answer).scopes == set(scopes)
+        # A goblin that keeps its own data has always offered both.
+        assert [read, write] == load().SCOPES
 
     def test_refuses_to_start_with_half_a_journal(self) -> None:
         """Say so at the start, and never with the key in the message."""

@@ -1,0 +1,342 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What wavelength_show_history answers",
+  "description": "Either an empty journal or the counts of one. Being unable to read the journal is a tool error and never looks like this. What each number means is in backend/docs/journal-sync.md in Geoffe-Ga/WavelengthWatch.",
+  "oneOf": [
+    {
+      "title": "Nothing has been logged yet",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "empty",
+        "version",
+        "goblin",
+        "time_zone"
+      ],
+      "properties": {
+        "empty": {
+          "const": true
+        },
+        "version": {
+          "const": 1
+        },
+        "goblin": {
+          "const": "wavelength"
+        },
+        "time_zone": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    {
+      "title": "A history",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "empty",
+        "version",
+        "goblin",
+        "time_zone",
+        "from",
+        "to",
+        "overview",
+        "days",
+        "modes",
+        "phases",
+        "feelings",
+        "self_care",
+        "hours"
+      ],
+      "properties": {
+        "empty": {
+          "const": false
+        },
+        "version": {
+          "const": 1
+        },
+        "goblin": {
+          "const": "wavelength"
+        },
+        "time_zone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from": {
+          "type": "string",
+          "format": "date"
+        },
+        "to": {
+          "type": "string",
+          "format": "date"
+        },
+        "overview": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "check_ins",
+            "all_time",
+            "last_check_in",
+            "current_streak",
+            "longest_streak",
+            "medicinal_ratio",
+            "medicinal_ratio_before",
+            "different_feelings",
+            "different_strategies"
+          ],
+          "properties": {
+            "check_ins": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "all_time": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "last_check_in": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "current_streak": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "longest_streak": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "medicinal_ratio": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "medicinal_ratio_before": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "different_feelings": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "different_strategies": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "days": {
+          "description": "Only days with a check-in, oldest first.",
+          "type": "array",
+          "maxItems": 730,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "date",
+              "check_ins",
+              "medicinal",
+              "toxic",
+              "phase_id"
+            ],
+            "properties": {
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "check_ins": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "medicinal": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "toxic": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "phase_id": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "modes": {
+          "description": "All of them, in wavelength order.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "layer_id",
+              "name",
+              "count"
+            ],
+            "properties": {
+              "layer_id": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "phases": {
+          "description": "All six, in wavelength order.",
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "phase_id",
+              "name",
+              "count",
+              "medicinal"
+            ],
+            "properties": {
+              "phase_id": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "medicinal": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "feelings": {
+          "description": "The most common ones, most often first.",
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "layer_id",
+              "phase_id",
+              "count",
+              "dosage"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "layer_id": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "phase_id": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "dosage": {
+                "enum": [
+                  "Medicinal",
+                  "Toxic"
+                ]
+              }
+            }
+          }
+        },
+        "self_care": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "with_strategy",
+            "top",
+            "own"
+          ],
+          "properties": {
+            "with_strategy": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "top": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "layer_id",
+                  "phase_id",
+                  "count"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "layer_id": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "phase_id": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            },
+            "own": {
+              "description": "Strategies that the person added. Counted, never named.",
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "hours": {
+          "description": "Check-ins for each hour of the day, from midnight.",
+          "type": "array",
+          "minItems": 24,
+          "maxItems": 24,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  ]
+}

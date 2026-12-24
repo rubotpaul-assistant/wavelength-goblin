@@ -7,6 +7,7 @@ from base64 import b64decode
 import pytest
 from mcp import ClientSession, StdioServerParameters, stdio_client
 from mcp.server.fastmcp.exceptions import ToolError
+from mcp.types import ToolAnnotations
 
 from wavelength_goblin import __version__
 from wavelength_goblin.catalog import CATALOG
@@ -19,6 +20,11 @@ from wavelength_goblin.mcp import (
     wavelength_list_phases,
 )
 
+WRITING_TOOLS = {
+    "wavelength_log_check_in",
+    "wavelength_correct_check_in",
+    "wavelength_delete_check_in",
+}
 ICON_LIMIT = 10_000
 SERVER_INFO_LIMIT = 16_000
 
@@ -84,9 +90,18 @@ async def test_sdk_stdio_roundtrip() -> None:
             "wavelength_get_catalog",
             "wavelength_get_curriculum",
             "wavelength_get_strategies",
+            "wavelength_list_check_ins",
             "wavelength_show_dashboard",
+            "wavelength_show_history",
+        } | WRITING_TOOLS
+        marks = {tool.name: tool.annotations or ToolAnnotations() for tool in tools}
+        # A chat asks first before it uses one of these.
+        writing = {name for name, mark in marks.items() if not mark.readOnlyHint}
+        assert writing == WRITING_TOOLS
+        assert {name for name, mark in marks.items() if mark.destructiveHint} == {
+            "wavelength_correct_check_in",
+            "wavelength_delete_check_in",
         }
-        assert all(tool.annotations and tool.annotations.readOnlyHint for tool in tools)
         result = await client.call_tool(
             "wavelength_get_strategies", {"phase_id": 5, "layer_id": 1}
         )
@@ -97,6 +112,63 @@ async def test_sdk_stdio_roundtrip() -> None:
         assert "Readjusting Posture" in json.dumps(result.structuredContent)
         bad = await client.call_tool("wavelength_get_strategies", {"layer_id": True})
         assert bad.isError
+
+        wrong_searches: tuple[dict[str, object], ...] = (
+            {"limit": 201},
+            {"before": "not-an-id"},
+            {"dates": {"from_date": "yesterday"}},
+            {"dates": {"since": "2026-01-01"}},
+        )
+        for wrong in wrong_searches:
+            refused = await client.call_tool("wavelength_list_check_ins", wrong)
+            assert refused.isError
+        # Every argument is understood, and no journal is connected here.
+        check_ins = await client.call_tool(
+            "wavelength_list_check_ins",
+            {
+                "dates": {"from_date": "2026-01-01", "to_date": "2026-01-07"},
+                "layer_id": 1,
+                "phase_id": 1,
+                "before": "00000000-0000-4000-8000-000000000001",
+                "limit": 200,
+            },
+        )
+        assert check_ins.isError
+        assert check_ins.structuredContent is not None
+        assert check_ins.structuredContent["error"]["code"] == "NOT_CONNECTED"
+
+        entry: dict[str, object] = {"entry_id": "00000000-0000-4000-8000-000000000001"}
+        writes: tuple[tuple[str, dict[str, object], str], ...] = (
+            ("log", {"curriculum_id": 1, "logged_at": "2026-01-05T21:14"}, ""),
+            ("log", {"curriculum_id": 9999}, "VALIDATION_ERROR"),
+            ("correct", {**entry, "changes": {"remove": ["strategy_id"]}}, ""),
+            # Null leaves a thing as it was, so this says nothing.
+            (
+                "correct",
+                {**entry, "changes": {"strategy_id": None}},
+                "VALIDATION_ERROR",
+            ),
+            ("correct", {**entry, "changes": {}}, "VALIDATION_ERROR"),
+            ("delete", entry, ""),
+        )
+        for verb, arguments, code in writes:
+            said = await client.call_tool(f"wavelength_{verb}_check_in", arguments)
+            assert said.isError
+            assert said.structuredContent is not None
+            assert said.structuredContent["error"]["code"] == (code or "NOT_CONNECTED")
+        unclear: tuple[dict[str, object], ...] = (
+            {"feeling": "calm"},
+            {"remove": ["curriculum_id"]},
+            # A date alone isn't midnight.
+            {"logged_at": "2026-01-05"},
+            {"logged_at": 1767650400},
+        )
+        for changes in unclear:
+            unread = await client.call_tool(
+                "wavelength_correct_check_in", {**entry, "changes": changes}
+            )
+            assert unread.isError
+            assert unread.structuredContent is None
 
         assert all(t.outputSchema for t in tools)
         assert all(t.inputSchema["additionalProperties"] is False for t in tools)

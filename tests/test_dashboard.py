@@ -17,6 +17,7 @@ from wavelength_goblin.dashboard import (
     page_html,
     summary,
 )
+from wavelength_goblin.mcp import wavelength_show_history
 
 # The page is built in Geoffe-Ga/geoffe-gallinger (workshop-dashboard/). Copy a new
 # build here and update this hash together; don't edit the copy.
@@ -99,3 +100,36 @@ async def test_a_chat_can_show_the_card() -> None:
         assert result.content[0].text.startswith("Peaking: ")
         assert LINK in result.content[0].text
         assert (await client.call_tool(tool.name, {"phase_id": 99})).isError
+
+
+@pytest.mark.asyncio
+async def test_the_history_is_for_the_page_alone() -> None:
+    """Keep a year of numbers out of the chat, and an error in sight."""
+    params = StdioServerParameters(
+        command=sys.executable, args=["-m", "wavelength_goblin.mcp"]
+    )
+    async with stdio_client(params) as pipes, ClientSession(*pipes) as client:
+        await client.initialize()
+        tools = {tool.name: tool for tool in (await client.list_tools()).tools}
+        tool = tools["wavelength_show_history"]
+        assert tool.meta == {"ui": {"resourceUri": PAGE_URI, "visibility": ["app"]}}
+        for days in (6, 731, "30", True):
+            assert (await client.call_tool(tool.name, {"days": days})).isError
+
+        # No journal is connected here, and that must not look like an empty one.
+        result = await client.call_tool(tool.name, {})
+        assert result.isError
+        assert result.structuredContent is not None
+        assert result.structuredContent["error"]["code"] == "NOT_CONNECTED"
+
+
+def test_the_numbers_stay_out_of_the_words(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A chat that shows the tool to the model anyway gets one short line."""
+    history = {"version": 1, "goblin": "wavelength", "empty": True}
+    monkeypatch.setattr("wavelength_goblin.mcp.read_history", lambda _days: history)
+    result = wavelength_show_history(30)
+    assert result.structuredContent == history
+    assert not result.isError
+    assert [part.text for part in result.content if isinstance(part, TextContent)] == [
+        "The history is on the dashboard."
+    ]
