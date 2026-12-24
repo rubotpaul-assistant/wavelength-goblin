@@ -440,8 +440,14 @@ def _page_of(search: Search) -> dict[str, object]:
     else:
         last_seen = None
     answer: dict[str, object] = {"ok": True, "data": found, "next_before": last_seen}
+    partly = last_seen is not None and len(found) < search.limit
+    return answer | _note(partly=partly, unplaced=unplaced)
+
+
+def _note(*, partly: bool, unplaced: int) -> dict[str, object]:
+    """Say what a count of these check-ins would miss, if anything."""
     notes = []
-    if last_seen is not None and len(found) < search.limit:
+    if partly:
         notes.append(
             "Only part of the journal has been searched. Go on with next_before before "
             "saying how many there are."
@@ -451,7 +457,7 @@ def _page_of(search: Search) -> dict[str, object]:
             f"Left out because their feeling is no longer in the word list, so their "
             f"mode and phase aren't known: {unplaced}."
         )
-    return {**answer, "note": " ".join(notes)} if notes else answer
+    return {"note": " ".join(notes)} if notes else {}
 
 
 def _has_unknown_feeling(row: Row) -> bool:
