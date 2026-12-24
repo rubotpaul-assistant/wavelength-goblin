@@ -1,0 +1,11 @@
+{
+  "about": "One pass, exactly as Wavelength Goblin makes it and the journal reads it. The same file is in Geoffe-Ga/WavelengthWatch (tests/fixtures/goblin-pass.json) and rubotpaul-assistant/wavelength-goblin (tests/contract/goblin-pass.json). Change both together. The key is made up.",
+  "key": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+  "person": "user_test",
+  "scopes": [
+    "read"
+  ],
+  "issued_at": 1700000000,
+  "expires_at": 1700000060,
+  "pass": "wavelength-pass-v1.eyJhdWQiOiJ3YXZlbGVuZ3RoLWpvdXJuYWwiLCJzdWIiOiJ1c2VyX3Rlc3QiLCJzY29wZXMiOlsicmVhZCJdLCJpYXQiOjE3MDAwMDAwMDAsImV4cCI6MTcwMDAwMDA2MH0.TUzgZPGXqmgdxvQhBwzaNZADXlMI-_dSiOUhROoReMI"
+}

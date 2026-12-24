@@ -1,10 +1,13 @@
 """Contract for the shared, stateless Workshop MCP transport."""
 
+import base64
 import hashlib
 import http.client
 import importlib.util
 import json
 import os
+import shlex
+import sys
 import threading
 import unittest
 from collections.abc import Mapping
@@ -19,6 +22,7 @@ import pytest
 
 GATEWAY = Path(__file__).resolve().parents[1] / "gateway.py"
 ACCOUNT_SERVICE = "CREEKMASONS_PRIVATE_ORIGIN"
+SIGNER = "WAVELENGTH_JOURNAL_KEY"
 ENVIRONMENT = {
     "WORKSHOP_PRODUCT": "test",
     "WORKSHOP_COMMAND": "unused",
@@ -34,14 +38,16 @@ HEADERS = {
 }
 
 
-def load(account_service: str | None = None) -> ModuleType:
+def load(account_service: str | None = None, **settings: str) -> ModuleType:
     """Start gateway.py as a deployment with these variables would."""
     spec = importlib.util.spec_from_file_location("workshop_transport", GATEWAY)
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     with patch.dict(os.environ, ENVIRONMENT):
-        os.environ.pop(ACCOUNT_SERVICE, None)
+        for name in (ACCOUNT_SERVICE, "WAVELENGTH_JOURNAL_URL", SIGNER):
+            os.environ.pop(name, None)
+        os.environ.update(settings)
         if account_service is not None:
             os.environ[ACCOUNT_SERVICE] = account_service
         spec.loader.exec_module(module)
@@ -112,7 +118,11 @@ class TransportTests(unittest.TestCase):
             "result": {"tools": [{"name": "read"}, {"name": "write"}]},
         }
         with (
-            patch.object(gateway, "authorize", return_value=("account", {"test:read"})),
+            patch.object(
+                gateway,
+                "authorize",
+                return_value=gateway.Grant("account", {"test:read"}),
+            ),
             patch.object(gateway, "invoke", return_value=result) as invoke,
         ):
             status, _, body = self.request("POST", gateway.PATH, request)
@@ -130,7 +140,11 @@ class TransportTests(unittest.TestCase):
         listed = {"jsonrpc": "2.0", "id": 1, "result": {"resources": [page, other]}}
         request = {"jsonrpc": "2.0", "id": 1, "method": "resources/list"}
         with (
-            patch.object(gateway, "authorize", return_value=("account", {"test:read"})),
+            patch.object(
+                gateway,
+                "authorize",
+                return_value=gateway.Grant("account", {"test:read"}),
+            ),
             patch.object(gateway, "invoke", return_value=listed) as invoke,
         ):
             _, _, body = self.request("POST", gateway.PATH, request)
@@ -149,7 +163,9 @@ class TransportTests(unittest.TestCase):
         """A grant without read cannot open the page."""
         request = {"jsonrpc": "2.0", "id": 1, "method": "resources/list"}
         with (
-            patch.object(gateway, "authorize", return_value=("a", {"test:write"})),
+            patch.object(
+                gateway, "authorize", return_value=gateway.Grant("a", {"test:write"})
+            ),
             patch.object(gateway, "invoke") as invoke,
         ):
             status, _, _ = self.request("POST", gateway.PATH, request)
@@ -165,7 +181,9 @@ class TransportTests(unittest.TestCase):
             "result": {"capabilities": {"logging": {}}},
         }
         with (
-            patch.object(gateway, "authorize", return_value=("a", {"test:read"})),
+            patch.object(
+                gateway, "authorize", return_value=gateway.Grant("a", {"test:read"})
+            ),
             patch.object(gateway, "invoke", return_value=result),
         ):
             _, _, body = self.request("POST", gateway.PATH, request)
@@ -184,8 +202,8 @@ class AccountServiceTests(unittest.TestCase):
             patch.object(http.client, "HTTPSConnection", tls),
             patch.object(http.client, "HTTPConnection", plain),
         ):
-            grant: tuple[str, set[str]] = module.authorize("Bearer oat_token")
-        return grant
+            grant = module.authorize("Bearer oat_token")
+        return grant.account, grant.scopes
 
     def test_default_is_the_private_service_in_the_same_environment(self) -> None:
         """Left alone, call the private address the gateway always called."""
@@ -249,3 +267,107 @@ class AccountServiceTests(unittest.TestCase):
         """A port above the highest one stops the gateway at start."""
         with pytest.raises(ValueError, match="Port out of range"):
             load("https://auth.example:99999")
+
+
+EXAMPLE = json.loads(
+    (Path(__file__).parent / "contract" / "goblin-pass.json").read_text("utf-8")
+)
+JOURNAL = {"WAVELENGTH_JOURNAL_URL": "https://journal.example", SIGNER: EXAMPLE["key"]}
+PERSON = EXAMPLE["person"]
+CALL = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "read"}}
+# A tool that answers every message with what the gateway put in its environment.
+TOOL = """
+import json, os, sys
+for line in sys.stdin:
+    message = json.loads(line)
+    if "id" in message:
+        print(json.dumps({"id": message["id"], "result": dict(os.environ)}), flush=True)
+"""
+
+
+class JournalPassTests(unittest.TestCase):
+    """Check who gets a pass to a journal, and what it says."""
+
+    def access(
+        self, answer: Mapping[str, object], message: Mapping[str, object] = CALL
+    ) -> dict[str, str]:
+        """Return what a tool is given when the account service gives an answer."""
+        module = load(**JOURNAL)
+        with patch.object(module.time, "time", return_value=EXAMPLE["issued_at"] + 0.9):
+            access: dict[str, str] = module.journal_access(
+                message, module.account_grant(answer)
+            )
+        return access
+
+    def test_the_pass_is_the_one_the_journal_reads(self) -> None:
+        """Match the shared example byte for byte."""
+        assert self.access({**GRANT, "clerk_user_id": PERSON}) == {
+            "WAVELENGTH_JOURNAL_URL": "https://journal.example",
+            "WAVELENGTH_JOURNAL_PASS": EXAMPLE["pass"],
+        }
+
+    def test_only_a_writing_tool_for_someone_who_may_write_can_write(self) -> None:
+        """Say what the person allowed this goblin, and no more than a tool needs."""
+        for scopes, tool, allowed in (
+            (["test:read"], "write", ["read"]),
+            (["test:read", "other:write"], "write", ["read"]),
+            (["test:read", "test:write"], "read", ["read"]),
+            (["test:read", "test:write"], "write", ["read", "write"]),
+        ):
+            grant = {"account_id": "a", "scopes": scopes, "clerk_user_id": PERSON}
+            access = self.access(grant, {**CALL, "params": {"name": tool}})
+            body = access["WAVELENGTH_JOURNAL_PASS"].split(".")[1]
+            claims = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
+            assert claims["scopes"] == allowed
+
+    def test_someone_who_may_not_read_gets_no_pass(self) -> None:
+        """Every pass can read, so writing alone isn't enough for one."""
+        grant = {"account_id": "a", "scopes": ["test:write"], "clerk_user_id": PERSON}
+        assert self.access(grant, {**CALL, "params": {"name": "write"}}) == {}
+
+    def test_no_pass_without_a_person_to_make_it_for(self) -> None:
+        """Without a Clerk user ID, the word list still works and no more."""
+        assert self.access(GRANT) == {}
+        for person in (None, 7, "", "org_test", "user_", "user_a\n", "user_a.b"):
+            with self.subTest(person=person):
+                assert self.access({**GRANT, "clerk_user_id": person}) == {}
+
+    def test_only_a_tool_call_gets_a_pass(self) -> None:
+        """Listing the tools or drawing the page opens nothing."""
+        for method in ("initialize", "tools/list", "resources/list", "resources/read"):
+            message = {**CALL, "method": method}
+            assert self.access({**GRANT, "clerk_user_id": PERSON}, message) == {}
+
+    def test_the_tool_gets_the_pass_and_never_the_key(self) -> None:
+        """Run a real tool process and look at everything it was given."""
+        command = {"WORKSHOP_COMMAND": shlex.join([sys.executable, "-c", TOOL])}
+        for journal, expected in (
+            (JOURNAL, {"WAVELENGTH_JOURNAL_URL", "WAVELENGTH_JOURNAL_PASS"}),
+            ({}, set()),
+        ):
+            module = load(**journal, **command, WORKSHOP_STATELESS="1")
+            grant = module.account_grant({**GRANT, "clerk_user_id": PERSON})
+            with patch.dict(os.environ, {**ENVIRONMENT, **JOURNAL}):
+                given = module.invoke(CALL, grant, "2025-06-18")["result"]
+            assert {name for name in given if "JOURNAL" in name} == expected
+            assert JOURNAL[SIGNER] not in json.dumps(given)
+            assert "WORKSHOP_SERVICE_KEY" not in given
+
+    def test_refuses_to_start_with_half_a_journal(self) -> None:
+        """Say so at the start, and never with the key in the message."""
+        for changed in (
+            {"WAVELENGTH_JOURNAL_URL": ""},
+            {SIGNER: ""},
+            {SIGNER: "k" * 31},
+            {SIGNER: " " * 32},
+            {"WAVELENGTH_JOURNAL_URL": "http://journal.example"},
+            {"WAVELENGTH_JOURNAL_URL": "https://journal.example/path"},
+            {"WAVELENGTH_JOURNAL_URL": "https://user:word@journal.example"},
+            {"WAVELENGTH_JOURNAL_URL": "https://journal.example\n"},
+        ):
+            with (
+                self.subTest(changed=changed),
+                pytest.raises(RuntimeError, match="journal") as refusal,
+            ):
+                load(**{**JOURNAL, **changed})
+            assert "kkkk" not in str(refusal.value)
