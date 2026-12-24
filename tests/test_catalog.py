@@ -3,6 +3,7 @@
 import json
 import sys
 from base64 import b64decode
+from pathlib import Path
 
 import pytest
 from mcp import ClientSession, StdioServerParameters, stdio_client
@@ -27,6 +28,7 @@ WRITING_TOOLS = {
 }
 ICON_LIMIT = 10_000
 SERVER_INFO_LIMIT = 16_000
+DOCKERFILE = Path(__file__).parents[1] / "Dockerfile"
 
 
 def test_catalog_relationships() -> None:
@@ -91,6 +93,7 @@ async def test_sdk_stdio_roundtrip() -> None:
             "wavelength_get_curriculum",
             "wavelength_get_strategies",
             "wavelength_list_check_ins",
+            "wavelength_list_own_strategies",
             "wavelength_show_dashboard",
             "wavelength_show_history",
         } | WRITING_TOOLS
@@ -123,24 +126,32 @@ async def test_sdk_stdio_roundtrip() -> None:
             refused = await client.call_tool("wavelength_list_check_ins", wrong)
             assert refused.isError
         # Every argument is understood, and no journal is connected here.
-        check_ins = await client.call_tool(
-            "wavelength_list_check_ins",
-            {
-                "dates": {"from_date": "2026-01-01", "to_date": "2026-01-07"},
-                "layer_id": 1,
-                "phase_id": 1,
-                "before": "00000000-0000-4000-8000-000000000001",
-                "limit": 200,
-            },
+        searches: tuple[tuple[str, dict[str, object]], ...] = (
+            (
+                "wavelength_list_check_ins",
+                {
+                    "dates": {"from_date": "2026-01-01", "to_date": "2026-01-07"},
+                    "layer_id": 1,
+                    "phase_id": 1,
+                    "before": "00000000-0000-4000-8000-000000000001",
+                    "limit": 200,
+                },
+            ),
+            ("wavelength_list_own_strategies", {"phase_id": 1}),
         )
-        assert check_ins.isError
-        assert check_ins.structuredContent is not None
-        assert check_ins.structuredContent["error"]["code"] == "NOT_CONNECTED"
+        for name, search in searches:
+            found = await client.call_tool(name, search)
+            assert found.isError
+            assert found.structuredContent is not None
+            assert found.structuredContent["error"]["code"] == "NOT_CONNECTED"
 
         entry: dict[str, object] = {"entry_id": "00000000-0000-4000-8000-000000000001"}
         writes: tuple[tuple[str, dict[str, object], str], ...] = (
             ("log", {"curriculum_id": 1, "logged_at": "2026-01-05T21:14"}, ""),
+            ("log", {"strategy_id": 1}, ""),
+            ("log", {"own_strategy_id": entry["entry_id"]}, ""),
             ("log", {"curriculum_id": 9999}, "VALIDATION_ERROR"),
+            ("log", {}, "VALIDATION_ERROR"),
             ("correct", {**entry, "changes": {"remove": ["strategy_id"]}}, ""),
             # Null leaves a thing as it was, so this says nothing.
             (
@@ -214,6 +225,14 @@ async def test_server_dispatch_checks_discovery_fields() -> None:
     with pytest.raises(ToolError, match="Unknown argument"):
         await server.call_tool(strategy.name, {"color_layer_id": 1})
     assert await server.call_tool(strategy.name, {"layer_id": 1})
+
+
+@pytest.mark.asyncio
+async def test_everyone_who_may_read_gets_every_reading_tool() -> None:
+    """The gateway hides a tool that is missing from its list."""
+    offered = DOCKERFILE.read_text("utf-8").partition("WORKSHOP_READ_TOOLS=")[2]
+    tools = {tool.name for tool in await server.list_tools()}
+    assert set(offered.split()[0].split(",")) == tools - WRITING_TOOLS
 
 
 def test_pages_reconstruct_the_snapshot_and_filtered_results() -> None:

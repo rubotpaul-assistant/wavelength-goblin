@@ -35,7 +35,10 @@ the tool says so, and never answers with an empty list.
 
 With permission to write, `wavelength_log_check_in`, `wavelength_correct_check_in`
 and `wavelength_delete_check_in` work on the same journal the watch uses. The last
-two only touch check-ins that were logged through the goblin.
+two only touch check-ins that were logged through the goblin. A check-in is a feeling,
+a second one if you like, and what you did about it, or a strategy on its own. The
+strategies you added on the watch are offered too: `wavelength_list_own_strategies`
+reads them, and the watch is where they are changed.
 
 `wavelength_show_history` counts the last 7 to 730 days for the dashboard page. Its
 answer is described in `tests/contract/history-schema.json`, and

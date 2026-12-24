@@ -39,6 +39,7 @@ BOTH_FEELINGS = ("curriculum_id", "secondary_curriculum_id")
 IN_UTC = "Where this was logged isn't known, so the time is in UTC."
 
 Row = dict[str, Any]
+Names = dict[str, str]
 
 
 NOT_CONNECTED = "NOT_CONNECTED"
@@ -114,6 +115,7 @@ class Journal:
             "Content-Type": "application/json",
         }
         self._stop_at = clock.monotonic() + SECONDS_PER_CALL
+        self._own: list[Row] | None = None
 
     def out_of_time(self) -> bool:
         """Say whether it is too late to start anything new."""
@@ -123,6 +125,30 @@ class Journal:
         """Read one answer, or raise what went wrong."""
         target = f"{path}?{urlencode(query)}" if query else path
         return self._try_twice("GET", target, None)
+
+    def own_strategies(self) -> list[Row]:
+        """Return what the person added or kept, with the ones they removed."""
+        if self._own is None:
+            own = self.ask("strategies")["strategies"]
+            if not isinstance(own, list):
+                raise TypeError
+            self._own = own
+        return self._own
+
+    def names_for(self, rows: list[Row]) -> Names:
+        """Return the names of their own strategies, if any of these used one.
+
+        A check-in says enough without the name, so failing to find it is no reason
+        to say nothing.
+        """
+        if all(row["own_strategy_id"] is None for row in rows):
+            return {}
+        try:
+            return {
+                one["own_strategy_id"]: one["name"] for one in self.own_strategies()
+            }
+        except (JournalError, KeyError, TypeError):
+            return {}
 
     def store(self, change: Row) -> str | None:
         """Send one change. Return None once it is stored, or why it wasn't."""
@@ -334,15 +360,15 @@ class Logged:
         moment = datetime.fromisoformat(row["created_at"])
         return cls(row, moment.astimezone(zone or UTC), zone is not None)
 
-    def in_words(self) -> dict[str, object]:
-        """Return what the person is told about it."""
+    def in_words(self, names: Names) -> dict[str, object]:
+        """Return what the person is told, with the names of their own strategies."""
         row = self.row
         told = {
             "entry_id": row["entry_id"],
             "logged_at": self.at.isoformat(timespec="minutes"),
             "feeling": _feeling(row["curriculum_id"]),
             "second_feeling": _feeling(row["secondary_curriculum_id"]),
-            "strategy": _strategy(row),
+            "strategy": _strategy(row, names),
             "logged_with": row["added_by"],
         }
         return told if self.clock_known else {**told, "note": IN_UTC}
@@ -363,17 +389,17 @@ def _feeling(curriculum_id: int | None) -> dict[str, object] | None:
     }
 
 
-def _strategy(row: Row) -> object:
+def _strategy(row: Row, names: Names) -> object:
     if row["own_strategy_id"] is not None:
-        return OWN_STRATEGY
+        return names.get(row["own_strategy_id"], OWN_STRATEGY)
     if row["strategy_id"] is None:
         return None
     return STRATEGIES.get(row["strategy_id"], {"strategy": UNKNOWN})["strategy"]
 
 
-def _read(search: Search) -> Iterator[Logged | None]:
+def _read(journal: Journal, search: Search) -> Iterator[Logged | None]:
     """Go through the journal, newest first. Ends with None if there is more."""
-    journal, query, before = Journal(), search.query(), search.before
+    query, before = search.query(), search.before
     for _ in range(PAGES_PER_CALL):
         page = journal.ask(
             "entries", query | ({} if before is None else {"before": before})
@@ -411,6 +437,25 @@ def list_check_ins(search: Search) -> dict[str, object]:
     return careful(lambda: _page_of(search))
 
 
+def list_own_strategies(phase_id: int | None) -> dict[str, object]:
+    """Return the strategies someone added or kept, or why they can't be read."""
+
+    def act() -> dict[str, object]:
+        own = [
+            {
+                "own_strategy_id": one["own_strategy_id"],
+                "strategy": one["name"],
+                "mode": one["color"],
+                "phase": PHASES[one["phase_id"]]["name"],
+            }
+            for one in Journal().own_strategies()
+            if not one["archived"] and phase_id in (None, one["phase_id"])
+        ]
+        return {"ok": True, "data": own}
+
+    return unknown_id(None, phase_id) or careful(act)
+
+
 def read_history(days: int) -> dict[str, object]:
     """Return the numbers that the dashboard draws, or why they can't be read."""
 
@@ -424,24 +469,31 @@ def read_history(days: int) -> dict[str, object]:
 
 
 def _page_of(search: Search) -> dict[str, object]:
-    found: list[dict[str, object]] = []
+    journal = Journal()
+    found: list[Logged] = []
     unplaced = 0
     last_seen: str | None = None
-    for logged in _read(search):
+    for logged in _read(journal, search):
         if logged is None or len(found) == search.limit:
             break
         last_seen = logged.row["entry_id"]
         if not search.covers(logged.at.date()):
             continue
         if search.wants(logged.row):
-            found.append(logged.in_words())
+            found.append(logged)
         elif _has_unknown_feeling(logged.row):
             unplaced += 1
     else:
         last_seen = None
-    answer: dict[str, object] = {"ok": True, "data": found, "next_before": last_seen}
+    told = _in_words(journal, found)
+    answer: dict[str, object] = {"ok": True, "data": told, "next_before": last_seen}
     partly = last_seen is not None and len(found) < search.limit
     return answer | _note(partly=partly, unplaced=unplaced)
+
+
+def _in_words(journal: Journal, found: list[Logged]) -> list[dict[str, object]]:
+    names = journal.names_for([logged.row for logged in found])
+    return [logged.in_words(names) for logged in found]
 
 
 def _note(*, partly: bool, unplaced: int) -> dict[str, object]:

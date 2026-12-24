@@ -15,8 +15,9 @@ INSTRUCTIONS = (
     "combination. List layers and phases to identify IDs before filtering curriculum "
     "or strategies. It keeps nothing about the person using it. When they have "
     "connected their WavelengthWatch journal, wavelength_list_check_ins reads their "
-    "own check-ins from it, and with their permission others log, correct and delete "
-    "them. Never guess a feeling from their words: let them choose. "
+    "own check-ins from it and wavelength_list_own_strategies the strategies they "
+    "added, and with their permission others log, correct and delete check-ins. "
+    "Never guess a feeling from their words: let them choose. "
     "wavelength_show_dashboard draws one phase as a card."
 )
 _PNG = (

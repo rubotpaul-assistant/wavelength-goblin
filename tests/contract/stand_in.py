@@ -1,10 +1,10 @@
 """A small journal server that answers as WavelengthWatch's does.
 
-entries.json and history-sample.json are what the real server answered for made-up
-check-ins, the second one as the goblin passes it on. The rules are those in its
-backend/docs/journal-sync.md: newest first, ``from`` included, ``to`` not, and
-``before`` names the last entry of the page before. A change counts once for its ID,
-and the goblin may change only what it added.
+entries.json, strategies.json and history-sample.json are what the real server
+answered for made-up check-ins, the last one as the goblin passes it on. The rules
+are those in its backend/docs/journal-sync.md: newest first, ``from`` included,
+``to`` not, and ``before`` names the last entry of the page before. A change counts
+once for its ID, and the goblin may change only what it added.
 """
 
 import json
@@ -20,6 +20,7 @@ from urllib.parse import parse_qs, urlsplit
 
 ENTRIES = Path(__file__).with_name("entries.json")
 HISTORY = Path(__file__).with_name("history-sample.json")
+STRATEGIES = Path(__file__).with_name("strategies.json")
 FIELDS = {
     "created_at",
     "utc_offset_minutes",
@@ -40,10 +41,13 @@ class StandIn(HTTPServer):
         super().__init__(("127.0.0.1", 0), Handler)
         self.journal: dict[str, Any] = json.loads(ENTRIES.read_text("utf-8"))
         self.history: dict[str, Any] = json.loads(HISTORY.read_text("utf-8"))
+        self.strategies: dict[str, Any] = json.loads(STRATEGIES.read_text("utf-8"))
+        self.strategies_status: int = HTTPStatus.OK
         # The goblin adds these two.
         del self.history["version"], self.history["goblin"]
         self.longest_page = 200
         self.asked: list[dict[str, str]] = []
+        self.paths: list[str] = []
         self.sent: list[dict[str, Any]] = []
         self.stored: set[str] = set()
         self.drops = 0
@@ -137,6 +141,7 @@ class Handler(BaseHTTPRequestHandler):
         address = urlsplit(self.path)
         query = {name: values[0] for name, values in parse_qs(address.query).items()}
         self.server.asked.append(query)
+        self.server.paths.append(address.path.removeprefix("/api/v2/journal/"))
         if self.server.drops:
             self.server.drops -= 1
             return
@@ -148,6 +153,8 @@ class Handler(BaseHTTPRequestHandler):
             status, body = HTTPStatus.UNAUTHORIZED, {"detail": "Sign in."}
         elif address.path == "/api/v2/journal/history":
             status, body = HTTPStatus.OK, self.server.history
+        elif address.path == "/api/v2/journal/strategies":
+            status, body = self.server.strategies_status, self.server.strategies
         elif address.path.startswith("/api/v2/journal/entries/"):
             status, body = self.server.one(address.path.rpartition("/")[2])
         elif address.path != "/api/v2/journal/entries":
@@ -161,6 +168,7 @@ class Handler(BaseHTTPRequestHandler):
         length = int(self.headers["Content-Length"])
         sent = json.loads(self.rfile.read(length))
         self.server.sent.append(sent)
+        self.server.paths.append("sync")
         if self.server.instead_of_storing is not None:
             self.answer(*self.server.instead_of_storing, {})
             return

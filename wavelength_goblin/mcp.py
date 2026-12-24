@@ -26,7 +26,12 @@ from wavelength_goblin.dashboard import (
     summary,
 )
 from wavelength_goblin.identity import ICONS, INSTRUCTIONS, WEBSITE_URL
-from wavelength_goblin.journal import Search, list_check_ins, read_history
+from wavelength_goblin.journal import (
+    Search,
+    list_check_ins,
+    list_own_strategies,
+    read_history,
+)
 
 
 class CatalogServer(FastMCP[None]):
@@ -101,9 +106,12 @@ class Changes(BaseModel):
     curriculum_id: StrictInt | None = None
     second_curriculum_id: StrictInt | None = None
     strategy_id: StrictInt | None = None
+    own_strategy_id: UUID | None = None
     logged_at: LoggedAt | None = None
     remove: frozenset[Removable] = Field(
-        default=frozenset(), description="Name what to take off the check-in."
+        default=frozenset(),
+        description="Name what to take off the check-in. strategy_id takes off their "
+        "own strategy too.",
     )
 
 
@@ -230,22 +238,38 @@ def wavelength_list_check_ins(
     )
 
 
+@server.tool(title="List your own strategies", annotations=read)
+def wavelength_list_own_strategies(phase_id: StrictInt | None = None) -> CatalogResult:
+    """List the self-care strategies the person added or kept on their watch.
+
+    These are only theirs, so offer them beside wavelength_get_strategies. To log one,
+    give its own_strategy_id. A mode is a layer's color. They add, rename and remove
+    them on the watch, and it sends them when it syncs, so one may be missing here. An
+    error means the journal couldn't be read, never that they have none.
+    """
+    return _result(list_own_strategies(phase_id))
+
+
 add = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=False)
 change = ToolAnnotations(readOnlyHint=False, destructiveHint=True, openWorldHint=False)
 
 
 @server.tool(title="Log a check-in", annotations=add)
 def wavelength_log_check_in(
-    curriculum_id: StrictInt,
+    curriculum_id: StrictInt | None = None,
     second_curriculum_id: StrictInt | None = None,
     strategy_id: StrictInt | None = None,
+    own_strategy_id: UUID | None = None,
     logged_at: LoggedAt | None = None,
 ) -> CatalogResult:
     """Log how the person feels in the journal they share with their watch.
 
-    Settle the feeling with them first: show words from wavelength_get_curriculum and
-    let them choose one, or two. strategy_id is what they did about it, if anything.
-    Leave logged_at out for now. Otherwise give the time on their own clock, with its
+    Settle the feeling with them first, as the watch does: a mode, a phase, then a word
+    from wavelength_get_curriculum that they choose, medicinal or toxic, and a second
+    one if they like. strategy_id is what they did about it, if anything, from
+    wavelength_get_strategies, or own_strategy_id from wavelength_list_own_strategies.
+    If they only name a strategy, log it on its own and make up no feeling. Leave
+    logged_at out for now. Otherwise give the time on their own clock, with its
     offset from UTC if you know it. Then tell them what the answer says was saved.
     """
     return _result(
@@ -254,6 +278,7 @@ def wavelength_log_check_in(
                 "curriculum_id": curriculum_id,
                 "second_curriculum_id": second_curriculum_id,
                 "strategy_id": strategy_id,
+                "own_strategy_id": own_strategy_id,
                 "logged_at": logged_at,
             }
         )

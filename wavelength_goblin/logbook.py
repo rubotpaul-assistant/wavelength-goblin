@@ -28,6 +28,12 @@ FIELDS = {
     "second_curriculum_id": "secondary_curriculum_id",
     "strategy_id": "strategy_id",
 }
+STRATEGY = "strategy_id"
+NEEDS_ONE = "A check-in needs a feeling, or a strategy on its own."
+NOT_THEIRS = (
+    "That isn't one of their own strategies, or they removed it. Choose one from "
+    "wavelength_list_own_strategies."
+)
 # What the journal answers when it won't store a change.
 NOT_ADDED_HERE = "not_added_here"
 REASONS = {
@@ -47,9 +53,16 @@ NO_ZONE = (
 
 def log(said: Row) -> dict[str, object]:
     """Add a check-in, now unless a time was said, and return it in words."""
+    logged = {theirs: said.get(ours) for ours, theirs in FIELDS.items()}
+    logged["own_strategy_id"] = said.get("own_strategy_id")
+    if not _says_something(logged):
+        return _nothing_changed(refusal("curriculum_id", NEEDS_ONE))
 
     def act() -> dict[str, object]:
         journal = Journal()
+        chosen = _chosen_strategy(journal, said)
+        if chosen is None:
+            return refusal("own_strategy_id", NOT_THEIRS)
         # One entry is asked for, but only the zone is used.
         zone = zone_named(journal.ask("entries", {"limit": "1"})["time_zone"])
         at = said.get("logged_at") or datetime.now(zone or UTC)
@@ -58,8 +71,7 @@ def log(said: Row) -> dict[str, object]:
             return refusal("logged_at", NO_ZONE)
         row = {
             "entry_id": str(uuid4()),
-            **{theirs: said.get(ours) for ours, theirs in FIELDS.items()},
-            "own_strategy_id": None,
+            **(logged | chosen),
             "initiated_by": "self",
             "added_by": "goblin",
         }
@@ -76,25 +88,44 @@ def correct(
     def act() -> dict[str, object]:
         journal = Journal()
         row, zone = _find(journal, entry_id)
+        if row["added_by"] != "goblin":
+            return _refused(NOT_ADDED_HERE)
         if "logged_at" in said:
             clock = _clock_of(Logged.read(row, zone), zone)
             moment = _moment(said["logged_at"], clock, known=True)
             if moment is None:
                 return refusal("logged_at", NO_ZONE)
             row |= moment
-        row |= dict.fromkeys(map(FIELDS.__getitem__, removed))
-        row |= {theirs: said[ours] for ours, theirs in FIELDS.items() if ours in said}
-        if "strategy_id" in said or "strategy_id" in removed:
-            row["own_strategy_id"] = None
+        chosen = _chosen_strategy(journal, said)
+        if chosen is None:
+            return refusal("own_strategy_id", NOT_THEIRS)
+        row |= _changes(said, removed) | chosen
+        if not _says_something(row):
+            return refusal("changes", NEEDS_ONE)
         return _put(journal, row, zone)
 
+    problem = _unclear(said, removed) or _unknown(said)
+    return _nothing_changed(problem or careful(act))
+
+
+def _unclear(said: Row, removed: frozenset[str]) -> dict[str, object] | None:
+    """Refuse a correction that says nothing, or two things at once."""
     if not said and not removed:
-        return _nothing_changed(refusal("changes", "Say what to change."))
-    if said.keys() & removed:
-        return _nothing_changed(
-            refusal("changes", "The same thing can't be both given and removed.")
-        )
-    return _nothing_changed(_unknown(said) or careful(act))
+        return refusal("changes", "Say what to change.")
+    # There is only one strategy to take off, whichever kind it is.
+    gone = removed | {"own_strategy_id"} if STRATEGY in removed else removed
+    if said.keys() & gone:
+        return refusal("changes", "The same thing can't be both given and removed.")
+    return None
+
+
+def _changes(said: Row, removed: frozenset[str]) -> Row:
+    """Return the journal's fields that a correction touches."""
+    changes: Row = dict.fromkeys(map(FIELDS.__getitem__, removed))
+    changes |= {theirs: said[ours] for ours, theirs in FIELDS.items() if ours in said}
+    if STRATEGY in changes:
+        changes["own_strategy_id"] = None
+    return changes
 
 
 def delete(entry_id: str) -> dict[str, object]:
@@ -103,9 +134,13 @@ def delete(entry_id: str) -> dict[str, object]:
     def act() -> dict[str, object]:
         journal = Journal()
         row, zone = _find(journal, entry_id)
+        if row["added_by"] != "goblin":
+            return _refused(NOT_ADDED_HERE)
         change = {"kind": "delete", "change_id": str(uuid4()), "entry_id": entry_id}
-        gone = {"deleted": Logged.read(row, zone).in_words()}
-        return _stored(journal, row, change, gone)
+        answer = _stored(journal, Logged.read(row, zone), change)
+        if "data" in answer:
+            answer["data"] = {"deleted": answer["data"]}
+        return answer
 
     return _nothing_changed(careful(act))
 
@@ -138,8 +173,35 @@ def _unknown(said: Row) -> dict[str, object] | None:
         options = OFFERED if name == "strategy_id" else FEELINGS.keys()
         if chosen is not None and chosen not in options:
             return refusal(name, "Choose an ID from the catalog.")
-    if "curriculum_id" in said and said["curriculum_id"] is None:
-        return refusal("curriculum_id", "A check-in needs a feeling.")
+    if said.get(STRATEGY) is not None and said.get("own_strategy_id") is not None:
+        return refusal("own_strategy_id", "Choose one strategy, theirs or everyone's.")
+    return None
+
+
+def _says_something(row: Row) -> bool:
+    """Say whether there is a feeling, or a strategy on its own.
+
+    A second feeling needs a first, which is the one that the history counts.
+    """
+    if row["curriculum_id"] is not None:
+        return True
+    has_strategy = row["strategy_id"] is not None or row["own_strategy_id"] is not None
+    return has_strategy and row["secondary_curriculum_id"] is None
+
+
+def _chosen_strategy(journal: Journal, said: Row) -> Row | None:
+    """Return the fields for one of their own, if one was said, or None if it isn't.
+
+    The journal knows one that the app used to offer by its number in the catalog.
+    """
+    if said.get("own_strategy_id") is None:
+        return {}
+    wanted = str(said["own_strategy_id"])
+    for one in journal.own_strategies():
+        if one["own_strategy_id"] == wanted and not one["archived"]:
+            number = one["strategy_id"]
+            own = wanted if number is None else None
+            return {"strategy_id": number, "own_strategy_id": own}
     return None
 
 
@@ -179,12 +241,16 @@ def _refused(reason: str) -> dict[str, object]:
 def _put(journal: Journal, row: Row, zone: tzinfo | None) -> dict[str, object]:
     kept = {name: value for name, value in row.items() if name != "added_by"}
     change = {"kind": "put", "change_id": str(uuid4()), **kept}
-    return _stored(journal, row, change, Logged.read(row, zone).in_words())
+    return _stored(journal, Logged.read(row, zone), change)
 
 
-def _stored(journal: Journal, row: Row, change: Row, told: Row) -> dict[str, object]:
-    """Store a change, and return what to tell the person."""
-    if row["added_by"] != "goblin":
-        return _refused(NOT_ADDED_HERE)
+def _stored(journal: Journal, logged: Logged, change: Row) -> dict[str, object]:
+    """Store a change, and return the check-in that it was about."""
+    # What can't be put into words isn't changed.
+    told = logged.in_words({})
     reason = journal.store(change)
-    return {"ok": True, "data": told} if reason is None else _refused(reason)
+    if reason is not None:
+        return _refused(reason)
+    # The change comes first: looking up a name takes time that it may need.
+    names = journal.names_for([logged.row])
+    return {"ok": True, "data": logged.in_words(names) if names else told}

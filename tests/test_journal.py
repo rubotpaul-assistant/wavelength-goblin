@@ -18,6 +18,7 @@ from wavelength_goblin.journal import (
     SECONDS_PER_CALL,
     Search,
     list_check_ins,
+    list_own_strategies,
     read_history,
 )
 
@@ -29,7 +30,7 @@ COMMITMENT = {
 }
 INSPIRATION = {**COMMITMENT, "feeling": "Inspiration", "mode": "Purple"}
 BEIGE, PURPLE, ORANGE = 1, 2, 5
-RISING, WITHDRAWAL = 1, 3
+RISING, WITHDRAWAL, BOTTOMING_OUT = 1, 3, 5
 
 
 def entry_id(number: int) -> str:
@@ -78,7 +79,7 @@ def test_check_ins_read_in_words(journal: StandIn) -> None:
             "dosage": "Toxic",
         },
         "second_feeling": INSPIRATION,
-        "strategy": "one you added on the watch",
+        "strategy": "Dog walk",
         "logged_with": "watch",
     }
     assert found[entry_id(2)] == {
@@ -90,7 +91,82 @@ def test_check_ins_read_in_words(journal: StandIn) -> None:
     }
     # An old check-in that named no feeling is still a check-in.
     assert found[entry_id(3)]["feeling"] is None
+    # Once for the check-ins, and once for the name of their own strategy.
+    assert len(journal.asked) == 1 + 1
+
+
+@pytest.mark.parametrize("status", [200, 429, 503])
+def test_a_check_in_is_told_even_without_the_name_of_its_strategy(
+    journal: StandIn, status: int
+) -> None:
+    """The name is a help. Going without it is better than no answer."""
+    journal.strategies = {"detail": "not what was asked for"}
+    journal.strategies_status = status
+    told = {row["entry_id"]: row["strategy"] for row in rows(Search())}
+    assert told[entry_id(4)] == "one you added on the watch"
+    assert told[entry_id(2)] == "Readjusting Posture"
+
+
+def test_names_are_asked_for_only_when_needed(journal: StandIn) -> None:
+    """Most check-ins use a strategy that everyone has, or none."""
+    rows(Search(to_date=date(2026, 1, 5)))
     assert len(journal.asked) == 1
+
+
+def test_their_own_strategies_read_in_words(journal: StandIn) -> None:
+    """Offer what they added or kept, and not what they removed."""
+    answer = list_own_strategies(None)
+    assert answer == {
+        "ok": True,
+        "data": [
+            {
+                "own_strategy_id": entry_id(900),
+                "strategy": "Dog walk",
+                "mode": "Green",
+                "phase": "Peaking",
+            },
+            {
+                "own_strategy_id": entry_id(901),
+                "strategy": "Baby Waterfall Conventions",
+                "mode": "Teal",
+                "phase": "Bottoming Out",
+            },
+        ],
+    }
+    [only] = own_in(BOTTOMING_OUT)
+    assert only["own_strategy_id"] == entry_id(901)
+    assert own_in(WITHDRAWAL) == []
+    assert list_own_strategies(99)["ok"] is False
+
+    journal.strategies = {"strategies": []}
+    assert list_own_strategies(None) == {"ok": True, "data": []}
+
+
+def own_in(phase_id: int) -> list[dict[str, Any]]:
+    """Return their own strategies of one phase."""
+    found = list_own_strategies(phase_id)["data"]
+    assert isinstance(found, list)
+    return found
+
+
+@pytest.mark.parametrize(
+    ("instead", "code"),
+    [
+        ((503, b"", {}), "UNREACHABLE"),
+        ((200, b"{}", {}), "UNREADABLE"),
+        ((200, b'{"strategies": {}}', {}), "UNREADABLE"),
+    ],
+)
+def test_strategies_that_cannot_be_read_never_look_like_none(
+    journal: StandIn, instead: tuple[int, bytes, dict[str, str]], code: str
+) -> None:
+    """An empty list would say that they never added any."""
+    journal.instead = instead
+    answer = list_own_strategies(None)
+    assert answer["ok"] is False
+    problem = answer["error"]
+    assert isinstance(problem, dict)
+    assert problem["code"] == code
 
 
 def test_an_old_check_in_uses_the_zone_of_the_watch(journal: StandIn) -> None:
@@ -257,7 +333,8 @@ def test_a_dropped_connection_is_tried_once_more(journal: StandIn) -> None:
     assert rows(Search())
     journal.drops = 2
     assert error()["code"] == "UNREACHABLE"
-    assert (journal.drops, len(journal.asked)) == (0, 4)
+    # The first list took three: one dropped, one answered and one for a name.
+    assert (journal.drops, len(journal.asked)) == (0, 3 + 2)
 
 
 def test_a_slow_journal_is_not_asked_twice(
