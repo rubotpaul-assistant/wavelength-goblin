@@ -34,11 +34,12 @@ def page_html() -> str:
 
 
 def _word(phase_id: int, layer_id: int) -> str:
-    """Return the first word written for a layer in a phase."""
+    """Return the first helpful word written for a layer in a phase."""
     return next(
         str(row["expression"])
         for row in CATALOG["curriculum"]
-        if (row["phase_id"], row["layer_id"]) == (phase_id, layer_id)
+        if (row["phase_id"], row["layer_id"], row["dosage"])
+        == (phase_id, layer_id, "Medicinal")
     )
 
 

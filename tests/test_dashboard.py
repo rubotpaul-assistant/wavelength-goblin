@@ -9,11 +9,18 @@ from mcp.types import TextContent, TextResourceContents
 from pydantic import AnyUrl
 
 from wavelength_goblin.catalog import CATALOG
-from wavelength_goblin.dashboard import LINK, PAGE_TYPE, PAGE_URI, dashboard, page_html
+from wavelength_goblin.dashboard import (
+    LINK,
+    PAGE_TYPE,
+    PAGE_URI,
+    dashboard,
+    page_html,
+    summary,
+)
 
 # The page is built in Geoffe-Ga/geoffe-gallinger (workshop-dashboard/). Copy a new
 # build here and update this hash together; don't edit the copy.
-PAGE_SHA256 = "21c792862c1956d6817de90eb5aa37eaed5d224cc04da2c47fde10a9b662f59c"
+PAGE_SHA256 = "3690f526e55f58163a6cde58960ae4057913e32f6e50fd439b4412417261fd15"
 
 
 def test_the_page_is_an_unedited_copy() -> None:
@@ -51,6 +58,17 @@ def test_every_phase_has_a_dashboard_and_the_last_leads_to_the_first() -> None:
         assert data is not None
         assert str(following) in str(data["action"])
     assert dashboard(0) is None
+
+
+def test_the_words_are_always_the_helpful_ones(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The catalog also lists what each layer looks like overdone."""
+    rows = CATALOG["curriculum"]
+    helpful = {row["expression"] for row in rows if row["dosage"] == "Medicinal"}
+    monkeypatch.setitem(CATALOG, "curriculum", rows[::-1])
+    for phase in CATALOG["phases"]:
+        assert isinstance(phase["id"], int)
+        words = summary(phase["id"]).partition(": ")[2].partition(". ")[0]
+        assert set(words.split(", ")) <= helpful
 
 
 @pytest.mark.asyncio
