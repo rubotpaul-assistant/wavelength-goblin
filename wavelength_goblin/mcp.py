@@ -15,6 +15,7 @@ from wavelength_goblin import __version__
 from wavelength_goblin.catalog import CATALOG, entries, page
 from wavelength_goblin.dashboard import (
     DESCRIPTION,
+    HISTORY_META,
     PAGE_META,
     PAGE_TYPE,
     PAGE_URI,
@@ -24,7 +25,7 @@ from wavelength_goblin.dashboard import (
     summary,
 )
 from wavelength_goblin.identity import ICONS, INSTRUCTIONS, WEBSITE_URL
-from wavelength_goblin.journal import Search, list_check_ins
+from wavelength_goblin.journal import Search, list_check_ins, read_history
 
 
 class CatalogServer(FastMCP[None]):
@@ -65,6 +66,7 @@ class CatalogServer(FastMCP[None]):
 server = CatalogServer()
 Offset = Annotated[int, Field(ge=0, strict=True)]
 Limit = Annotated[int, Field(ge=1, le=100, strict=True)]
+HistoryDays = Annotated[int, Field(ge=7, le=730, strict=True)]
 JournalLimit = Annotated[int, Field(ge=1, le=200, strict=True)]
 CatalogResult = Annotated[CallToolResult, dict[str, object]]
 
@@ -227,6 +229,25 @@ def wavelength_show_dashboard(phase_id: StrictInt = 1) -> CatalogResult:
     return CallToolResult(
         content=[TextContent(type="text", text=summary(phase_id))],
         structuredContent=data,
+    )
+
+
+@server.tool(
+    title="Show your history on the dashboard", annotations=read, meta=HISTORY_META
+)
+def wavelength_show_history(days: HistoryDays = 365) -> CatalogResult:
+    """Return the numbers for the dashboard page's history. Only the page calls this.
+
+    The last days days of the person's own check-ins, counted: never a check-in
+    itself, and never the name of a strategy that they added. An error means that
+    their journal couldn't be read, never that it is empty.
+    """
+    history = read_history(days)
+    if history.get("ok") is False:
+        return _result(history)
+    return CallToolResult(
+        content=[TextContent(type="text", text="The history is on the dashboard.")],
+        structuredContent=history,
     )
 
 

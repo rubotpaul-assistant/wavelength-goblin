@@ -1,0 +1,653 @@
+{
+ "version": 1,
+ "goblin": "wavelength",
+ "empty": false,
+ "time_zone": "America/Los_Angeles",
+ "from": "2026-10-18",
+ "to": "2027-01-15",
+ "overview": {
+  "check_ins": 90,
+  "all_time": 157,
+  "last_check_in": "2027-01-13T18:46:00-08:00",
+  "current_streak": 0,
+  "longest_streak": 16,
+  "medicinal_ratio": 0.7,
+  "medicinal_ratio_before": 0.6567164179104478,
+  "different_feelings": 56,
+  "different_strategies": 29
+ },
+ "days": [
+  {
+   "date": "2026-10-18",
+   "check_ins": 3,
+   "medicinal": 1,
+   "toxic": 2,
+   "phase_id": 3
+  },
+  {
+   "date": "2026-10-22",
+   "check_ins": 2,
+   "medicinal": 2,
+   "toxic": 0,
+   "phase_id": 3
+  },
+  {
+   "date": "2026-10-24",
+   "check_ins": 1,
+   "medicinal": 1,
+   "toxic": 0,
+   "phase_id": 2
+  },
+  {
+   "date": "2026-10-25",
+   "check_ins": 2,
+   "medicinal": 1,
+   "toxic": 1,
+   "phase_id": 2
+  },
+  {
+   "date": "2026-10-27",
+   "check_ins": 1,
+   "medicinal": 1,
+   "toxic": 0,
+   "phase_id": 2
+  },
+  {
+   "date": "2026-10-28",
+   "check_ins": 1,
+   "medicinal": 1,
+   "toxic": 0,
+   "phase_id": 2
+  },
+  {
+   "date": "2026-10-29",
+   "check_ins": 2,
+   "medicinal": 1,
+   "toxic": 1,
+   "phase_id": 2
+  },
+  {
+   "date": "2026-10-30",
+   "check_ins": 1,
+   "medicinal": 0,
+   "toxic": 1,
+   "phase_id": 1
+  },
+  {
+   "date": "2026-11-01",
+   "check_ins": 1,
+   "medicinal": 1,
+   "toxic": 0,
+   "phase_id": 1
+  },
+  {
+   "date": "2026-11-02",
+   "check_ins": 1,
+   "medicinal": 1,
+   "toxic": 0,
+   "phase_id": 1
+  },
+  {
+   "date": "2026-11-03",
+   "check_ins": 1,
+   "medicinal": 1,
+   "toxic": 0,
+   "phase_id": 1
+  },
+  {
+   "date": "2026-11-04",
+   "check_ins": 1,
+   "medicinal": 1,
+   "toxic": 0,
+   "phase_id": 1
+  },
+  {
+   "date": "2026-11-05",
+   "check_ins": 3,
+   "medicinal": 2,
+   "toxic": 1,
+   "phase_id": 6
+  },
+  {
+   "date": "2026-11-06",
+   "check_ins": 1,
+   "medicinal": 0,
+   "toxic": 1,
+   "phase_id": 6
+  },
+  {
+   "date": "2026-11-07",
+   "check_ins": 3,
+   "medicinal": 3,
+   "toxic": 0,
+   "phase_id": 6
+  },
+  {
+   "date": "2026-11-10",
+   "check_ins": 2,
+   "medicinal": 1,
+   "toxic": 1,
+   "phase_id": 6
+  },
+  {
+   "date": "2026-11-13",
+   "check_ins": 3,
+   "medicinal": 2,
+   "toxic": 1,
+   "phase_id": 5
+  },
+  {
+   "date": "2026-11-14",
+   "check_ins": 2,
+   "medicinal": 2,
+   "toxic": 0,
+   "phase_id": 5
+  },
+  {
+   "date": "2026-11-15",
+   "check_ins": 1,
+   "medicinal": 1,
+   "toxic": 0,
+   "phase_id": 5
+  },
+  {
+   "date": "2026-11-16",
+   "check_ins": 3,
+   "medicinal": 0,
+   "toxic": 3,
+   "phase_id": 5
+  },
+  {
+   "date": "2026-11-18",
+   "check_ins": 1,
+   "medicinal": 1,
+   "toxic": 0,
+   "phase_id": 4
+  },
+  {
+   "date": "2026-11-19",
+   "check_ins": 2,
+   "medicinal": 1,
+   "toxic": 1,
+   "phase_id": 4
+  },
+  {
+   "date": "2026-11-20",
+   "check_ins": 3,
+   "medicinal": 3,
+   "toxic": 0,
+   "phase_id": 4
+  },
+  {
+   "date": "2026-11-23",
+   "check_ins": 3,
+   "medicinal": 1,
+   "toxic": 2,
+   "phase_id": 3
+  },
+  {
+   "date": "2026-11-24",
+   "check_ins": 3,
+   "medicinal": 3,
+   "toxic": 0,
+   "phase_id": 3
+  },
+  {
+   "date": "2026-11-27",
+   "check_ins": 1,
+   "medicinal": 0,
+   "toxic": 1,
+   "phase_id": 3
+  },
+  {
+   "date": "2026-12-07",
+   "check_ins": 1,
+   "medicinal": 1,
+   "toxic": 0,
+   "phase_id": 1
+  },
+  {
+   "date": "2026-12-08",
+   "check_ins": 1,
+   "medicinal": 1,
+   "toxic": 0,
+   "phase_id": 1
+  },
+  {
+   "date": "2026-12-09",
+   "check_ins": 1,
+   "medicinal": 1,
+   "toxic": 0,
+   "phase_id": 1
+  },
+  {
+   "date": "2026-12-10",
+   "check_ins": 1,
+   "medicinal": 1,
+   "toxic": 0,
+   "phase_id": 1
+  },
+  {
+   "date": "2026-12-11",
+   "check_ins": 2,
+   "medicinal": 2,
+   "toxic": 0,
+   "phase_id": 6
+  },
+  {
+   "date": "2026-12-13",
+   "check_ins": 3,
+   "medicinal": 2,
+   "toxic": 1,
+   "phase_id": 6
+  },
+  {
+   "date": "2026-12-14",
+   "check_ins": 1,
+   "medicinal": 0,
+   "toxic": 1,
+   "phase_id": 6
+  },
+  {
+   "date": "2026-12-15",
+   "check_ins": 1,
+   "medicinal": 1,
+   "toxic": 0,
+   "phase_id": 6
+  },
+  {
+   "date": "2026-12-19",
+   "check_ins": 2,
+   "medicinal": 1,
+   "toxic": 1,
+   "phase_id": 5
+  },
+  {
+   "date": "2026-12-20",
+   "check_ins": 2,
+   "medicinal": 2,
+   "toxic": 0,
+   "phase_id": 5
+  },
+  {
+   "date": "2026-12-21",
+   "check_ins": 2,
+   "medicinal": 1,
+   "toxic": 1,
+   "phase_id": 5
+  },
+  {
+   "date": "2026-12-22",
+   "check_ins": 3,
+   "medicinal": 2,
+   "toxic": 1,
+   "phase_id": 5
+  },
+  {
+   "date": "2026-12-23",
+   "check_ins": 1,
+   "medicinal": 0,
+   "toxic": 1,
+   "phase_id": 4
+  },
+  {
+   "date": "2026-12-24",
+   "check_ins": 1,
+   "medicinal": 1,
+   "toxic": 0,
+   "phase_id": 4
+  },
+  {
+   "date": "2026-12-25",
+   "check_ins": 3,
+   "medicinal": 2,
+   "toxic": 1,
+   "phase_id": 4
+  },
+  {
+   "date": "2026-12-26",
+   "check_ins": 1,
+   "medicinal": 1,
+   "toxic": 0,
+   "phase_id": 4
+  },
+  {
+   "date": "2026-12-27",
+   "check_ins": 2,
+   "medicinal": 2,
+   "toxic": 0,
+   "phase_id": 4
+  },
+  {
+   "date": "2026-12-30",
+   "check_ins": 1,
+   "medicinal": 0,
+   "toxic": 1,
+   "phase_id": 3
+  },
+  {
+   "date": "2026-12-31",
+   "check_ins": 2,
+   "medicinal": 1,
+   "toxic": 1,
+   "phase_id": 3
+  },
+  {
+   "date": "2027-01-03",
+   "check_ins": 1,
+   "medicinal": 1,
+   "toxic": 0,
+   "phase_id": 3
+  },
+  {
+   "date": "2027-01-05",
+   "check_ins": 1,
+   "medicinal": 1,
+   "toxic": 0,
+   "phase_id": 2
+  },
+  {
+   "date": "2027-01-07",
+   "check_ins": 1,
+   "medicinal": 0,
+   "toxic": 1,
+   "phase_id": 2
+  },
+  {
+   "date": "2027-01-08",
+   "check_ins": 1,
+   "medicinal": 0,
+   "toxic": 1,
+   "phase_id": 2
+  },
+  {
+   "date": "2027-01-09",
+   "check_ins": 1,
+   "medicinal": 1,
+   "toxic": 0,
+   "phase_id": 2
+  },
+  {
+   "date": "2027-01-10",
+   "check_ins": 2,
+   "medicinal": 2,
+   "toxic": 0,
+   "phase_id": 1
+  },
+  {
+   "date": "2027-01-11",
+   "check_ins": 1,
+   "medicinal": 1,
+   "toxic": 0,
+   "phase_id": 1
+  },
+  {
+   "date": "2027-01-12",
+   "check_ins": 2,
+   "medicinal": 2,
+   "toxic": 0,
+   "phase_id": 1
+  },
+  {
+   "date": "2027-01-13",
+   "check_ins": 1,
+   "medicinal": 1,
+   "toxic": 0,
+   "phase_id": 1
+  }
+ ],
+ "modes": [
+  {
+   "layer_id": 1,
+   "name": "Beige",
+   "count": 6
+  },
+  {
+   "layer_id": 2,
+   "name": "Purple",
+   "count": 13
+  },
+  {
+   "layer_id": 3,
+   "name": "Red",
+   "count": 14
+  },
+  {
+   "layer_id": 4,
+   "name": "Blue",
+   "count": 17
+  },
+  {
+   "layer_id": 5,
+   "name": "Orange",
+   "count": 6
+  },
+  {
+   "layer_id": 6,
+   "name": "Green",
+   "count": 5
+  },
+  {
+   "layer_id": 7,
+   "name": "Yellow",
+   "count": 6
+  },
+  {
+   "layer_id": 8,
+   "name": "Teal",
+   "count": 15
+  },
+  {
+   "layer_id": 9,
+   "name": "Ultraviolet",
+   "count": 8
+  },
+  {
+   "layer_id": 10,
+   "name": "Clear Light",
+   "count": 0
+  }
+ ],
+ "phases": [
+  {
+   "phase_id": 1,
+   "name": "Rising",
+   "count": 15,
+   "medicinal": 14
+  },
+  {
+   "phase_id": 2,
+   "name": "Peaking",
+   "count": 11,
+   "medicinal": 7
+  },
+  {
+   "phase_id": 3,
+   "name": "Withdrawal",
+   "count": 16,
+   "medicinal": 9
+  },
+  {
+   "phase_id": 4,
+   "name": "Diminishing",
+   "count": 14,
+   "medicinal": 11
+  },
+  {
+   "phase_id": 5,
+   "name": "Bottoming Out",
+   "count": 18,
+   "medicinal": 11
+  },
+  {
+   "phase_id": 6,
+   "name": "Restoration",
+   "count": 16,
+   "medicinal": 11
+  }
+ ],
+ "feelings": [
+  {
+   "name": "Convalescence",
+   "layer_id": 2,
+   "phase_id": 5,
+   "count": 4,
+   "dosage": "Medicinal"
+  },
+  {
+   "name": "Catharsis",
+   "layer_id": 4,
+   "phase_id": 6,
+   "count": 3,
+   "dosage": "Medicinal"
+  },
+  {
+   "name": "Conviction",
+   "layer_id": 4,
+   "phase_id": 4,
+   "count": 3,
+   "dosage": "Medicinal"
+  },
+  {
+   "name": "Epiphany",
+   "layer_id": 8,
+   "phase_id": 1,
+   "count": 3,
+   "dosage": "Medicinal"
+  },
+  {
+   "name": "Pattern-Seeking",
+   "layer_id": 8,
+   "phase_id": 6,
+   "count": 3,
+   "dosage": "Medicinal"
+  },
+  {
+   "name": "Unification of Mind",
+   "layer_id": 9,
+   "phase_id": 1,
+   "count": 3,
+   "dosage": "Medicinal"
+  },
+  {
+   "name": "Unwinding",
+   "layer_id": 6,
+   "phase_id": 4,
+   "count": 3,
+   "dosage": "Medicinal"
+  },
+  {
+   "name": "Absorption",
+   "layer_id": 8,
+   "phase_id": 4,
+   "count": 2,
+   "dosage": "Medicinal"
+  },
+  {
+   "name": "Ambition",
+   "layer_id": 4,
+   "phase_id": 1,
+   "count": 2,
+   "dosage": "Medicinal"
+  },
+  {
+   "name": "Anarchy",
+   "layer_id": 7,
+   "phase_id": 2,
+   "count": 2,
+   "dosage": "Medicinal"
+  }
+ ],
+ "self_care": {
+  "with_strategy": 51,
+  "top": [
+   {
+    "name": "Drinking Water",
+    "layer_id": 1,
+    "phase_id": 5,
+    "count": 4
+   },
+   {
+    "name": "Body Scan Meditation",
+    "layer_id": 3,
+    "phase_id": 6,
+    "count": 3
+   },
+   {
+    "name": "Cold Shower",
+    "layer_id": 1,
+    "phase_id": 1,
+    "count": 3
+   },
+   {
+    "name": "Confidence Practice",
+    "layer_id": 3,
+    "phase_id": 2,
+    "count": 3
+   },
+   {
+    "name": "Eating Something Tasty",
+    "layer_id": 5,
+    "phase_id": 1,
+    "count": 3
+   },
+   {
+    "name": "Learning",
+    "layer_id": 5,
+    "phase_id": 5,
+    "count": 3
+   },
+   {
+    "name": "One Pushup / One Squat",
+    "layer_id": 1,
+    "phase_id": 6,
+    "count": 3
+   },
+   {
+    "name": "Cleaning",
+    "layer_id": 6,
+    "phase_id": 4,
+    "count": 2
+   },
+   {
+    "name": "Doing Something Kind",
+    "layer_id": 4,
+    "phase_id": 2,
+    "count": 2
+   },
+   {
+    "name": "Eating Something Hearty",
+    "layer_id": 1,
+    "phase_id": 3,
+    "count": 2
+   }
+  ],
+  "own": 1
+ },
+ "hours": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  16,
+  11,
+  0,
+  0,
+  0,
+  9,
+  0,
+  0,
+  0,
+  0,
+  0,
+  17,
+  0,
+  0,
+  26,
+  11,
+  0
+ ]
+}

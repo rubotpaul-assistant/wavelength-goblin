@@ -1,10 +1,12 @@
 """Reading someone's own check-ins, against a stand-in for their journal."""
 
 import http.client
+import importlib
 import json
 import logging
 from collections.abc import Iterator
 from datetime import date
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -12,7 +14,12 @@ import pytest
 
 from tests.contract.stand_in import VISITOR, StandIn, running
 from wavelength_goblin import journal as reader
-from wavelength_goblin.journal import SECONDS_PER_CALL, Search, list_check_ins
+from wavelength_goblin.journal import (
+    SECONDS_PER_CALL,
+    Search,
+    list_check_ins,
+    read_history,
+)
 
 COMMITMENT = {
     "feeling": "Commitment",
@@ -360,3 +367,67 @@ def test_a_search_that_makes_no_sense_is_refused(
     """An empty list would look like an answer."""
     assert error(search)["code"] == "VALIDATION_ERROR"
     assert journal.asked == []
+
+
+CONTRACT = Path(__file__).parent / "contract"
+
+
+def fits_the_schema(answer: object) -> bool:
+    """Check an answer the way the page's authors would."""
+    schema = json.loads((CONTRACT / "history-schema.json").read_text("utf-8"))
+    checker = importlib.import_module("jsonschema").Draft202012Validator
+    checker.check_schema(schema)
+    return bool(checker(schema).is_valid(answer))
+
+
+def test_the_history_is_the_journals_own(journal: StandIn) -> None:
+    """Add only what the page needs to know which goblin it draws."""
+    history = read_history(90)
+    sample = json.loads((CONTRACT / "history-sample.json").read_text("utf-8"))
+    assert history == sample
+    assert fits_the_schema(history)
+    assert journal.asked == [{"days": "90"}]
+
+
+def test_the_schema_notices_what_does_not_belong(journal: StandIn) -> None:
+    """A name, a note or a missing part has to show."""
+    history = read_history(90)
+    assert not fits_the_schema({**history, "notes": ["a private word"]})
+    assert not fits_the_schema({**history, "hours": [0] * 23})
+    assert not fits_the_schema({**history, "empty": True})
+    assert not fits_the_schema({key: history[key] for key in ("version", "empty")})
+    assert journal.asked
+
+
+def test_an_empty_history_says_so_and_no_more(journal: StandIn) -> None:
+    """Nothing logged yet isn't a failure."""
+    journal.history = {"empty": True, "time_zone": "UTC"}
+    history = read_history(365)
+    assert history == {
+        "version": 1,
+        "goblin": "wavelength",
+        "empty": True,
+        "time_zone": "UTC",
+    }
+    assert fits_the_schema(history)
+
+
+@pytest.mark.parametrize(
+    ("said", "code"),
+    [
+        ((401, b"{}"), "NOT_ALLOWED"),
+        ((404, b'{"detail": "Not Found"}'), "NOT_CONNECTED"),
+        ((503, b"{}"), "UNREACHABLE"),
+        ((200, b"{}"), "UNREADABLE"),
+        ((200, b'{"empty": null}'), "UNREADABLE"),
+    ],
+)
+def test_a_history_that_cannot_be_read_is_never_empty(
+    journal: StandIn, said: tuple[int, bytes], code: str
+) -> None:
+    """The page would otherwise draw a year without a check-in."""
+    journal.instead = (*said, {})
+    history = read_history(365)
+    assert "empty" not in history
+    assert history["ok"] is False
+    assert history["error"] == {"code": code, "message": reader.MESSAGES[code]}

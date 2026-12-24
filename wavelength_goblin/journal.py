@@ -351,6 +351,17 @@ def list_check_ins(search: Search) -> dict[str, object]:
         return JournalError(UNREADABLE).answer()
 
 
+def read_history(days: int) -> dict[str, object]:
+    """Return the numbers that the dashboard draws, or why they can't be read."""
+    try:
+        history = Journal().ask("history", {"days": str(days)})
+    except JournalError as error:
+        return error.answer()
+    if not isinstance(history.get("empty"), bool):
+        return JournalError(UNREADABLE).answer()
+    return {**history, "version": 1, "goblin": "wavelength"}
+
+
 def _page_of(search: Search) -> dict[str, object]:
     found: list[dict[str, object]] = []
     unplaced = 0

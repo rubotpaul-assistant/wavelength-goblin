@@ -33,6 +33,10 @@ phase. The goblin keeps no journal of its own and stores nothing between request
 It works only where the hosted goblin is connected to the journal. Anywhere else
 the tool says so, and never answers with an empty list.
 
+`wavelength_show_history` counts the last 7 to 730 days for the dashboard page. Its
+answer is described in `tests/contract/history-schema.json`, and
+`tests/contract/history-sample.json` holds one with made-up numbers.
+
 ## Where the material comes from
 
 The connector reads a bundled catalog drawn from WavelengthWatch. Browsing

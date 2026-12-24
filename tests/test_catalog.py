@@ -86,6 +86,7 @@ async def test_sdk_stdio_roundtrip() -> None:
             "wavelength_get_strategies",
             "wavelength_list_check_ins",
             "wavelength_show_dashboard",
+            "wavelength_show_history",
         }
         assert all(tool.annotations and tool.annotations.readOnlyHint for tool in tools)
         result = await client.call_tool(
@@ -98,6 +99,30 @@ async def test_sdk_stdio_roundtrip() -> None:
         assert "Readjusting Posture" in json.dumps(result.structuredContent)
         bad = await client.call_tool("wavelength_get_strategies", {"layer_id": True})
         assert bad.isError
+
+        wrong_searches: tuple[dict[str, object], ...] = (
+            {"limit": 201},
+            {"before": "not-an-id"},
+            {"dates": {"from_date": "yesterday"}},
+            {"dates": {"since": "2026-01-01"}},
+        )
+        for wrong in wrong_searches:
+            refused = await client.call_tool("wavelength_list_check_ins", wrong)
+            assert refused.isError
+        # Every argument is understood, and no journal is connected here.
+        check_ins = await client.call_tool(
+            "wavelength_list_check_ins",
+            {
+                "dates": {"from_date": "2026-01-01", "to_date": "2026-01-07"},
+                "layer_id": 1,
+                "phase_id": 1,
+                "before": "00000000-0000-4000-8000-000000000001",
+                "limit": 200,
+            },
+        )
+        assert check_ins.isError
+        assert check_ins.structuredContent is not None
+        assert check_ins.structuredContent["error"]["code"] == "NOT_CONNECTED"
 
         assert all(t.outputSchema for t in tools)
         assert all(t.inputSchema["additionalProperties"] is False for t in tools)

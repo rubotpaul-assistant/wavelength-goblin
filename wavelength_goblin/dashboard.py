@@ -12,6 +12,9 @@ PAGE_URI = "ui://wavelength-goblin/dashboard.html"
 PAGE_TYPE = "text/html;profile=mcp-app"
 PAGE_META = {"ui": {"prefersBorder": False}}
 TOOL_META = {"ui": {"resourceUri": PAGE_URI}}
+# For the page alone: a chat that knows this field doesn't offer the tool to the
+# model, so a year of numbers stays out of the conversation.
+HISTORY_META = {"ui": {"resourceUri": PAGE_URI, "visibility": ["app"]}}
 LINK = "https://geoffe-gallinger.com/workshop/wavelength-goblin/dashboard/"
 DESCRIPTION = (
     "Show the Wavelength dashboard: one phase, with three words written for it. "

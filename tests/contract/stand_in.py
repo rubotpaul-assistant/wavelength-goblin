@@ -1,8 +1,9 @@
 """A small journal server that answers as WavelengthWatch's does.
 
-entries.json is what the real server answered for made-up check-ins. The rules
-are those in its backend/docs/journal-sync.md: newest first, ``from`` included,
-``to`` not, and ``before`` names the last entry of the page before.
+entries.json and history-sample.json are what the real server answered for made-up
+check-ins, the second one as the goblin passes it on. The rules are those in its
+backend/docs/journal-sync.md: newest first, ``from`` included, ``to`` not, and
+``before`` names the last entry of the page before.
 """
 
 import json
@@ -17,6 +18,7 @@ from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 ENTRIES = Path(__file__).with_name("entries.json")
+HISTORY = Path(__file__).with_name("history-sample.json")
 VISITOR = "made-up-visitor"  # What a pass is here. It is only compared.
 
 
@@ -27,6 +29,9 @@ class StandIn(HTTPServer):
         """Start with the recorded check-ins, in pages as long as asked for."""
         super().__init__(("127.0.0.1", 0), Handler)
         self.journal: dict[str, Any] = json.loads(ENTRIES.read_text("utf-8"))
+        self.history: dict[str, Any] = json.loads(HISTORY.read_text("utf-8"))
+        # The goblin adds these two.
+        del self.history["version"], self.history["goblin"]
         self.longest_page = 200
         self.asked: list[dict[str, str]] = []
         self.drops = 0
@@ -81,6 +86,8 @@ class Handler(BaseHTTPRequestHandler):
         status: int
         if self.headers["Authorization"] != f"Bearer {VISITOR}":
             status, body = HTTPStatus.UNAUTHORIZED, {"detail": "Sign in."}
+        elif address.path == "/api/v2/journal/history":
+            status, body = HTTPStatus.OK, self.server.history
         elif address.path != "/api/v2/journal/entries":
             status, body = HTTPStatus.NOT_FOUND, {"detail": "Not Found"}
         else:
