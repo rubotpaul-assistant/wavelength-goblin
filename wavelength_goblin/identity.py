@@ -13,7 +13,8 @@ INSTRUCTIONS = (
     "Wavelength Goblin is a read-only catalog of the Archetypal Wavelength: its "
     "layers, its phases, and the words and self-care strategies written for each "
     "combination. List layers and phases to identify IDs before filtering curriculum "
-    "or strategies. It holds nothing about the person using it."
+    "or strategies. It holds nothing about the person using it. "
+    "wavelength_show_dashboard draws one phase as a card."
 )
 _PNG = (
     "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAwFBMVEXisjAbGBWLvk77+PIgHReQxVEmJB"

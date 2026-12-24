@@ -49,7 +49,7 @@ build-backend = "setuptools.build_meta"
 packages = ["wavelength_goblin"]
 
 [tool.setuptools.package-data]
-wavelength_goblin = ["catalog.json"]
+wavelength_goblin = ["catalog.json", "goblin-dashboard.html"]
 
 [tool.black]
 line-length = 88

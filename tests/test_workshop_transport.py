@@ -124,6 +124,54 @@ class TransportTests(unittest.TestCase):
             )
             assert invoke.call_count == 1
 
+    def test_a_reader_can_open_the_dashboard_page_and_no_other(self) -> None:
+        """List and read one page; anything else stays closed."""
+        page, other = {"uri": gateway.PAGE}, {"uri": "file:///data/other"}
+        listed = {"jsonrpc": "2.0", "id": 1, "result": {"resources": [page, other]}}
+        request = {"jsonrpc": "2.0", "id": 1, "method": "resources/list"}
+        with (
+            patch.object(gateway, "authorize", return_value=("account", {"test:read"})),
+            patch.object(gateway, "invoke", return_value=listed) as invoke,
+        ):
+            _, _, body = self.request("POST", gateway.PATH, request)
+            assert json.loads(body)["result"]["resources"] == [page]
+            request["method"] = "resources/read"
+            for params in (other, {}, None):
+                _, _, body = self.request(
+                    "POST", gateway.PATH, {**request, "params": params}
+                )
+                assert "error" in json.loads(body)
+            assert invoke.call_count == 1
+            self.request("POST", gateway.PATH, {**request, "params": page})
+            assert invoke.call_args.args[0]["params"] == page
+
+    def test_the_page_needs_the_read_scope(self) -> None:
+        """A grant without read cannot open the page."""
+        request = {"jsonrpc": "2.0", "id": 1, "method": "resources/list"}
+        with (
+            patch.object(gateway, "authorize", return_value=("a", {"test:write"})),
+            patch.object(gateway, "invoke") as invoke,
+        ):
+            status, _, _ = self.request("POST", gateway.PATH, request)
+            assert status == HTTPStatus.FORBIDDEN
+            invoke.assert_not_called()
+
+    def test_the_handshake_offers_tools_and_the_page(self) -> None:
+        """Advertise only what this endpoint serves."""
+        request = {"jsonrpc": "2.0", "id": 1, "method": "initialize"}
+        result = {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {"capabilities": {"logging": {}}},
+        }
+        with (
+            patch.object(gateway, "authorize", return_value=("a", {"test:read"})),
+            patch.object(gateway, "invoke", return_value=result),
+        ):
+            _, _, body = self.request("POST", gateway.PATH, request)
+            offered = json.loads(body)["result"]["capabilities"]
+            assert offered == {"tools": {}, "resources": {}}
+
 
 class AccountServiceTests(unittest.TestCase):
     """Check which account service the gateway asks, and over what."""
