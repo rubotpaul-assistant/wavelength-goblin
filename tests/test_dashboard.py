@@ -21,7 +21,7 @@ from wavelength_goblin.mcp import wavelength_show_history
 
 # The page is built in Geoffe-Ga/geoffe-gallinger (workshop-dashboard/). Copy a new
 # build here and update this hash together; don't edit the copy.
-PAGE_SHA256 = "3690f526e55f58163a6cde58960ae4057913e32f6e50fd439b4412417261fd15"
+PAGE_SHA256 = "9fae018929c341a2fabf4a02f284f8ec6d40305fc9ad82144b97863f2daad4fa"
 
 
 def test_the_page_is_an_unedited_copy() -> None:
